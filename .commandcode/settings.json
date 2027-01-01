@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(php -v)",
+      "Shell(composer:*)",
+      "Shell(node -v)",
+      "Shell(npm:*)",
+      "Shell(mysql:*)",
+      "Shell(git status 2>&1; Get-ChildItem -Force | Select-Object Name)",
+      "powershell",
+      "Shell(php artisan serve --host=127.0.0.1 --port=8000)",
+      "artifact_publish"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}
