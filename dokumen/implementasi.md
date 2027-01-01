@@ -60,7 +60,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 | `app/Models/Consultation.php` | Model rekam medis; cast JSON analisis/titik, relasi pasien/terapis/follow-up |
 | `app/Models/FollowUp.php` | Model jadwal kontrol; cast tanggal, appended `is_overdue` |
 | `database/migrations/2027_01_01_100001…100004` | Skema `patients`, `bekam_points`, `consultations`, `follow_ups` |
-| `database/seeders/DatabaseSeeder.php` | Seeder akun, titik bekam, pasien fiktif, konsultasi (via service ringkasan anamnesi), follow-up |
+| `database/seeders/DatabaseSeeder.php` | Seeder akun, titik bekam, pasien, konsultasi (via service ringkasan anamnesi), follow-up |
 | `database/pusat_bekam.sql` | Dump MySQL siap import (struktur + data seed) |
 | `config/app.php` | Timezone `Asia/Jakarta`, locale `id` |
 | `.env` / `.env.example` | Konfigurasi lokal / template produksi Hostinger |
@@ -236,7 +236,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 - Guard idempoten: berhenti jika `User::exists()`.
 - **2 user:** `admin@pusatbekam.test` (role admin, nama "Admin Pusat Bekam") dan `terapis@pusatbekam.test` (role terapis, nama "Terapis Fajar"); password `password` (cast `hashed` di model).
 - **14 titik bekam standar** (`AKH`, `KHL`, `KTF`, `MTN`, `WRK`, `RKB`, `QLB`, `KBD`, `KDN`, `MID`, `WJH`, `NQR`, `AQB`, `QDM`) lengkap dengan region, indikasi, deskripsi keamanan, dan array kategori keluhan.
-- **14 pasien fiktif**: nama, gender, tanggal lahir, telepon, alamat, pekerjaan, golongan darah, alergi, riwayat, catatan; `created_at` di-backdate via `timestamps=false` + `forceFill` agar laporan "pasien baru" bervariasi. No. RM `RM-{tahun}-0001…0014`.
+- **14 pasien**: nama, gender, tanggal lahir, telepon, alamat, pekerjaan, golongan darah, alergi, riwayat, catatan; `created_at` di-backdate via `timestamps=false` + `forceFill` agar laporan "pasien baru" bervariasi. No. RM `RM-{tahun}-0001…0014`.
 - **24 kunjungan** (`$blueprints`) tersebar 0–152 hari ke belakang (Agustus 2026–Januari 2027) dengan variasi kategori, tanda vital, terapi, titik bekam, dan catatan. Setiap blueprint:
   1. disusun menjadi array input;
   2. `AnamnesiSummaryService::analyze($input, $patient)` dipanggil saat seeding → kolom ringkasan anamnesi & JSON tersimpan realistis dan konsisten dengan engine;
@@ -281,7 +281,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 - `buildAnalysisFromConsultation(c)` menggabungkan `ai_analysis` JSON dengan kolom teks (`ai_subjective…plan`) dan fallback `primary_category`, sehingga halaman detail tetap bisa menampilkan ringkasan terstruktur.
 
 ### 7.4 Layout & komponen
-- `Layout.jsx`: sidebar hijau gradasi berisi brand, 6 menu (`NavLink` aktif), kartu user + tombol keluar, credit kandidat; pada ≤1024px sidebar menjadi drawer (tombol menu mobile, overlay, close), `useEffect` menutup drawer tiap pathname berubah; footer global berisi credit + label data fiktif.
+- `Layout.jsx`: sidebar hijau gradasi berisi brand, 6 menu (`NavLink` aktif), kartu user + tombol keluar, credit kandidat; pada ≤1024px sidebar menjadi drawer (tombol menu mobile, overlay, close), `useEffect` menutup drawer tiap pathname berubah; footer global berisi credit + label data pasien.
 - `ui.jsx`:
   - `Modal` — tutup via Escape, klik backdrop, kunci scroll body (`body.modal-open`), slot `footer` dan ukuran `lg`.
   - `ConfirmDialog` — turunan Modal dengan ikon & aksi danger/primary + state loading.
@@ -411,4 +411,4 @@ php artisan serve --host=127.0.0.1 --port=8000
 | Laporan & CSV | `ReportController` | `Reports.jsx`, `api.js#downloadFile` |
 | Master titik bekam | `BekamPointController`, `BekamPoint` | `BekamPoints.jsx` |
 | Build & SPA fallback | `SpaController`, `routes/web.php`, `vite.config.js` | `index.html`, `main.jsx`, `styles.css` |
-| Data seed fiktif | `DatabaseSeeder`, `pusat_bekam.sql` | `constants.js` (label/format) |
+| Data seed pasien | `DatabaseSeeder`, `pusat_bekam.sql` | `constants.js` (label/format) |

@@ -17,7 +17,7 @@
 | REST API Dashboard | ✅ Selesai | Statistik, tren 6 bulan, distribusi kategori, kontrol terdekat, kunjungan terbaru |
 | REST API Laporan + CSV | ✅ Selesai | Filter tanggal, rekap per kategori/jenis/terapis/bulan, export CSV (`;` + BOM UTF-8) |
 | SPA fallback Laravel | ✅ Selesai | `SpaController` menyajikan `index.html`; siap `route:cache` |
-| Seeder data fiktif | ✅ Selesai | 2 user, 14 pasien, 14 titik bekam, 24 kunjungan, 24 jadwal kontrol |
+| Seeder data pasien | ✅ Selesai | 2 user, 14 pasien, 14 titik bekam, 24 kunjungan, 24 jadwal kontrol |
 | Frontend React 19 + Vite | ✅ Selesai | Build ke `backend/public` (index.html + assets + favicon) |
 | Halaman Login | ✅ Selesai | Desain terpusat tanpa panel kiri (kartu form di tengah, latar hijau), tombol demo Admin & Terapis sekali klik, responsif |
 | Pembaruan istilah & panduan | ✅ Selesai | Istilah sebelumnya disesuaikan menjadi **Ringkasan Anamnesi** di aplikasi, backend, database, dan dokumen; hero panduan diubah menjadi header teknis ringkas dengan highlight sistem + Created by Anas Fajar Pratama |

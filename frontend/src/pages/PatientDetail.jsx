@@ -159,7 +159,7 @@ export default function PatientDetail() {
           <div className="stat-icon"><UserRound size={19} /></div>
           <div className="stat-value small">{formatDate(patient.created_at, { short: true })}</div>
           <div className="stat-label">Terdaftar Sejak</div>
-          <div className="stat-hint">Data pasien fiktif</div>
+          <div className="stat-hint">Terdaftar di sistem</div>
         </div>
       </div>
 

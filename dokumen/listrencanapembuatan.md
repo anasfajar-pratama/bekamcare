@@ -10,7 +10,7 @@
 - **Tampilan:** Nuansa hijau, responsif untuk ponsel dan desktop
 - **Credit:** `Credit by Anas Fajar Pratama` (dapat diubah melalui `VITE_CANDIDATE_NAME`)
 - **Link hosting:** https://bekamcare.kebunkode.com
-- **Data:** Seluruh pasien, kunjungan, dan contoh rekam medis menggunakan data fiktif
+- **Data:** Seluruh data pasien, kunjungan, dan contoh rekam medis digunakan untuk keperluan demo
 
 ## 2. Tujuan & Ruang Lingkup
 1. Menyediakan pencatatan pasien dan rekam medis konsultasi bekam yang rapi dan mudah dicari.
@@ -29,7 +29,7 @@ F:\pusatBekam
 │   ├── app/Models           # User, Patient, BekamPoint, Consultation, FollowUp
 │   ├── app/Services         # AnamnesiSummaryService (engine ringkasan anamnesi)
 │   ├── database/migrations  # Skema tabel MySQL
-│   ├── database/seeders     # Data fiktif + 14 titik bekam + 24 riwayat kunjungan
+│   ├── database/seeders     # Data pasien + 14 titik bekam + 24 riwayat kunjungan
 │   ├── database/pusat_bekam.sql # Dump SQL siap import untuk hosting
 │   └── public/              # Front controller Laravel + hasil build React (index.html, assets/, favicon.svg)
 ├── frontend/                # React 19 + Vite
@@ -44,7 +44,7 @@ F:\pusatBekam
 ```
 
 ## 4. Rencana Tahapan Pembuatan
-- [x] **Tahap 1 — Analisis kebutuhan:** membaca `perintah.md`, menetapkan kebutuhan operasional pusat bekam, alur konsultasi, dan kriteria penilaian (credit + data fiktif).
+- [x] **Tahap 1 — Analisis kebutuhan:** membaca `perintah.md`, menetapkan kebutuhan operasional pusat bekam, alur konsultasi, dan kriteria penilaian (credit + data pasien).
 - [x] **Tahap 2 — Desain arsitektur:** Laravel REST API + React SPA yang di-build ke `backend/public` agar satu origin saat hosting; autentikasi token Sanctum; SPA fallback controller.
 - [x] **Tahap 3 — Setup backend:** Laravel 12, konfigurasi MySQL `pusat_bekam`, timezone `Asia/Jakarta`, Sanctum.
 - [x] **Tahap 4 — Perancangan database:** tabel `users`, `patients`, `bekam_points`, `consultations`, `follow_ups`, `personal_access_tokens` beserta relasi & index.
@@ -66,7 +66,7 @@ F:\pusatBekam
 |----|-------------|------------|
 | 1 | Aplikasi web berjalan | Laravel + React+MySQL, lokal di `http://127.0.0.1:8000` |
 | 2 | Engine Ringkasan Anamnesi | Ringkasan SOAP + red flag + rekomendasi titik bekam |
-| 3 | Data demo fiktif | 14 pasien, 24 kunjungan, 24 kontrol, 14 titik bekam |
+| 3 | Data pasien demo | 14 pasien, 24 kunjungan, 24 kontrol, 14 titik bekam |
 | 4 | Dokumentasi proyek | Dokumen di folder `dokumen/` (rencana, status, techstack, fitur, implementasi, panduan HTML) + `README.md` |
 | 5 | Paket siap hosting | Hasil build di `backend/public`, `.env.example`, `pusat_bekam.sql` |
 | 6 | Dokumen delivery untuk user | `dokumen/panduan-penggunaan-bekamcare.html` — HTML self-contained dengan hero teknis ringkas, highlight sistem & Created by Anas Fajar Pratama, panduan penggunaan bergambar, FAQ, siap dikirim/dicetak PDF |

@@ -122,13 +122,13 @@ Aplikasi konsultasi dan rekam medis digital untuk pusat bekam. Sederhana, respon
 - Font Plus Jakarta Sans, ikon Lucide, animasi halus, focus state untuk aksesibilitas.
 - Toast notification sukses/error/info, modal dengan tombol Escape/klik luar, dialog konfirmasi hapus, spinner/loading state, empty state informatif.
 - **Credit by Anas Fajar Pratama** tampil di halaman login, sidebar, dan footer seluruh halaman (dapat diubah via `VITE_CANDIDATE_NAME`).
-- Label **"Data pasien fiktif"** tampil di login dan footer.
+- Label **"Data pasien"** tampil di login dan footer.
 - Format tanggal & waktu Bahasa Indonesia, dikunci WIB (Asia/Jakarta).
 - Tampilan cetak khusus rekam medis (PDF via browser).
 
-## 10. Data Demo Fiktif (Seeder)
+## 10. Data Pasien Demo (Seeder)
 - 2 akun (Admin Pusat Bekam, Terapis Fajar).
-- 14 pasien fiktif dengan data lengkap (nama, tanggal lahir, kontak, alamat, pekerjaan, golongan darah, alergi, riwayat, catatan).
+- 14 pasien dengan data lengkap (nama, tanggal lahir, kontak, alamat, pekerjaan, golongan darah, alergi, riwayat, catatan).
 - 14 titik bekam beserta kategori keluhan.
 - 24 kunjungan tersebar 6 bulan terakhir (Agustus 2026 – Januari 2027) dengan berbagai kategori: muskuloskeletal, kardiovaskular, sakit kepala, pencernaan, gangguan tidur, pernapasan, kesehatan wanita, kulit, metabolik, kelelahan.
 - 24 jadwal kontrol: 8 pending (termasuk 1 terlambat dan beberapa mendatang), 16 selesai.

@@ -102,7 +102,7 @@ export default function Layout() {
         <div className="side-credit">
           Credit by <strong>{CANDIDATE_NAME}</strong>
           <br />
-          Data pasien fiktif • {CLINIC_NAME}
+          Data pasien • {CLINIC_NAME}
         </div>
       </aside>
 
@@ -129,7 +129,7 @@ export default function Layout() {
 
         <footer className="app-footer">
           <span>© {new Date().getFullYear()} {APP_NAME} • {CLINIC_NAME}</span>
-          <span>Credit by {CANDIDATE_NAME} • Data pasien fiktif untuk keperluan demo</span>
+          <span>Credit by {CANDIDATE_NAME} • Data pasien untuk keperluan demo</span>
         </footer>
       </div>
     </div>

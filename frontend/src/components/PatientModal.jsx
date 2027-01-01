@@ -111,7 +111,7 @@ export default function PatientModal({ open, patient, onClose, onSaved }) {
               className="input"
               value={form.name}
               onChange={setField('name')}
-              placeholder="Nama pasien (gunakan data fiktif)"
+              placeholder="Nama pasien"
               required
             />
           </div>

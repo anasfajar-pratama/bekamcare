@@ -41,7 +41,7 @@ F:\pusatBekam
 │   ├── database/
 │   │   ├── migrations/                  # users, cache, jobs, tokens, patients, bekam_points,
 │   │   │                                # consultations, follow_ups
-│   │   ├── seeders/DatabaseSeeder.php   # data fiktif + 14 titik + 24 kunjungan
+│   │   ├── seeders/DatabaseSeeder.php   # data pasien + 14 titik + 24 kunjungan
 │   │   └── pusat_bekam.sql              # dump MySQL siap import (sudah berisi data seed)
 │   ├── public/                          # document root hosting
 │   │   ├── index.php / .htaccess        # front controller Laravel
@@ -233,12 +233,12 @@ php artisan view:cache
 - `.htaccess` Laravel sudah meneruskan header `Authorization` (dibutuhkan bearer token Sanctum).
 - Tidak ada upload file/`storage:link`; semua aset frontend statis berada di `public_html/assets`.
 - Tidak ada worker/queue yang dibutuhkan; cache & session memakai database MySQL.
-- Demo credential default: `admin@pusatbekam.test` / `password` dan `terapis@pusatbekam.test` / `password` (ganti bila aplikasi dipakai nyata; untuk job test gunakan data fiktif).
+- Demo credential default: `admin@pusatbekam.test` / `password` dan `terapis@pusatbekam.test` / `password` (ganti bila aplikasi dipakai nyata; untuk demo gunakan data pasien contoh).
 - Untuk mengganti credit kandidat setelah hosting: ubah `VITE_CANDIDATE_NAME` di `frontend/.env` lokal → `npm run build` → unggah ulang `backend/public/index.html` dan folder `assets/` ke `public_html`.
 
 ## 9. Catatan Keamanan
 - Password user di-hash (bcrypt), token API Sanctum dapat dicabut saat logout.
 - Semua input divalidasi di server (Laravel validation); error 422 dikembalikan dalam format JSON.
-- Tidak ada data pasien asli; seluruh data fiktif dan diberi label di UI/footer.
+- Seluruh data yang ditampilkan adalah data pasien untuk keperluan demo dan diberi label di UI/footer.
 - `APP_DEBUG=false` di produksi agar stack trace tidak terekspos.
 - SPA & API satu origin sehingga tidak diperlukan konfigurasi CORS.

@@ -5,7 +5,7 @@ Sistem konsultasi dan rekam medis digital untuk **PT Pusat Bekam Internasional**
 - **Stack:** Laravel 12 + MySQL/MariaDB + React 19 (Vite)
 - **Tampilan:** nuansa hijau, responsif desktop & ponsel
 - **Ringkasan Anamnesi:** engine analisis anamnesi lokal (tanpa API key eksternal)
-- **Data:** seluruh pasien & rekam medis adalah data fiktif
+- **Data:** data pasien & rekam medis untuk keperluan demo
 - **Credit by:** Anas Fajar Pratama (ubah via `frontend/.env` → `VITE_CANDIDATE_NAME`)
 - **Link aplikasi:** https://bekamcare.kebunkode.com
 

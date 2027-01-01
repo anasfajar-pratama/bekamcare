@@ -179,7 +179,7 @@ export default function Patients() {
             description={
               search
                 ? 'Coba gunakan kata kunci lain, misalnya nama atau nomor rekam medis.'
-                : 'Tambahkan data pasien fiktif untuk mulai mengelola konsultasi dan rekam medis.'
+                : 'Tambahkan data pasien untuk mulai mengelola konsultasi dan rekam medis.'
             }
             action={!search && (
               <button type="button" className="btn btn-primary" onClick={openCreate}>

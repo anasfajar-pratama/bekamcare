@@ -140,7 +140,7 @@ export default function Login() {
           <div className="login-demo">
             <div className="login-demo-head">
               <strong>Akun Demo</strong>
-              <span>Data pasien fiktif</span>
+              <span>Data pasien</span>
             </div>
             <div className="login-demo-creds">
               {DEMO_ACCOUNTS.map((account) => (
@@ -174,7 +174,7 @@ export default function Login() {
           <p className="login-credit">
             Credit by <strong>{CANDIDATE_NAME}</strong>
             <br />
-            Data pasien fiktif untuk keperluan demo • {CLINIC_NAME}
+            Data pasien untuk keperluan demo • {CLINIC_NAME}
           </p>
         </div>
       </div>
