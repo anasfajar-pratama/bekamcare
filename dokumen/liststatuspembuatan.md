@@ -19,7 +19,7 @@
 | SPA fallback Laravel | ✅ Selesai | `SpaController` menyajikan `index.html`; siap `route:cache` |
 | Seeder data fiktif | ✅ Selesai | 2 user, 14 pasien, 14 titik bekam, 24 kunjungan, 24 jadwal kontrol |
 | Frontend React 19 + Vite | ✅ Selesai | Build ke `backend/public` (index.html + assets + favicon) |
-| Halaman Login | ✅ Selesai | Desain split hijau, akun demo sekali klik, tampil responsif |
+| Halaman Login | ✅ Selesai | Desain terpusat tanpa panel kiri (kartu form di tengah, latar hijau), tombol demo Admin & Terapis sekali klik, responsif |
 | Halaman Dashboard | ✅ Selesai | Stat cards, grafik batang, distribusi kategori, list kontrol & kunjungan |
 | Halaman Pasien & Detail | ✅ Selesai | Tabel→kartu di mobile, pencarian, pagination, modal tambah/edit, profil & riwayat |
 | Halaman Kunjungan & Rekam Medis | ✅ Selesai | Filter kategori/jenis, pencarian, tabel responsif |
@@ -31,8 +31,8 @@
 | Desain hijau & responsif ponsel | ✅ Selesai | Diuji screenshot desktop 1440×900 & mobile 390×844 |
 | Kesiapan Hostinger | ✅ Selesai | `.env.example` produksi, SQL dump `backend/database/pusat_bekam.sql`, `route:cache` terverifikasi |
 | Dokumentasi folder `dokumen/` | ✅ Selesai | `listrencana`, `liststatus`, `techstack`, `fitur` + `README.md` |
-| Dokumen delivery HTML untuk user | ✅ Selesai | `dokumen/panduan-penggunaan-bekamcare.html` (self-contained ±1,14 MB, bergambar, TOC, FAQ, siap cetak PDF, responsif) |
-| Unggah ke Hostinger | ⏳ Menunggu | Perlu domain, database, dan kredensial hPanel dari pemilik |
+| Dokumen delivery HTML untuk user | ✅ Selesai | `dokumen/panduan-penggunaan-bekamcare.html` (self-contained ±1,11 MB, bergambar terbaru termasuk login terpusat, TOC, FAQ, siap cetak PDF, responsif) |
+| Unggah ke Hostinger | ✅ Selesai | https://bekamcare.kebunkode.com — root 200, API `/api/dashboard` 401 (sesuai harapan, butuh token) |
 
 ## 2. Hasil Pengujian
 ### Backend (HTTP smoke test)
@@ -83,9 +83,9 @@
 | Admin | `admin@pusatbekam.test` | `password` |
 | Terapis | `terapis@pusatbekam.test` | `password` |
 
-Tombol **"Masuk dengan Akun Demo"** di halaman login otomatis memakai akun admin.
+Di halaman login tersedia dua tombol masuk cepat: **Masuk sebagai Admin** dan **Masuk sebagai Terapis** — masing-masing langsung login memakai akun demo.
 
 ## 5. Catatan & Langkah Berikutnya
-1. Unggah ke Hostinger mengikuti langkah di `dokumen/techstack.md` (buat DB MySQL, upload backend + isi `public`, set `.env`, import SQL atau migrate+seed, aktifkan HTTPS).
+1. Hosting aktif di `https://bekamcare.kebunkode.com` (root 200, API 401 sesuai harapan). Setelah pembaruan halaman login (tanpa panel kiri + tombol demo Admin & Terapis), unggah ulang `backend/public/index.html` dan seluruh isi `backend/public/assets/` ke folder public di Hostinger (`public_html` atau `public` folder core, sesuai setup).
 2. Nama credit saat ini `Anas Fajar Pratama` (diambil dari konfigurasi git lokal). Jika perlu diganti, ubah `VITE_CANDIDATE_NAME` di `frontend/.env`, jalankan `npm run build`, lalu unggah ulang `backend/public/index.html` + `assets`.
-3. Dokumen delivery untuk user sudah dibuat: `dokumen/panduan-penggunaan-bekamcare.html` (penjelasan singkat + panduan penggunaan bergambar + FAQ + catatan teknis; dapat dicetak menjadi PDF; sebelum dikirim ganti slot `https://alamat-aplikasi-anda` dengan URL Hostinger).
+3. Dokumen delivery untuk user sudah dibuat: `dokumen/panduan-penggunaan-bekamcare.html` (penjelasan singkat + panduan penggunaan bergambar + FAQ + catatan teknis; dapat dicetak menjadi PDF; tautan aplikasi di dalam dokumen sudah menggunakan `https://bekamcare.kebunkode.com`).

@@ -9,6 +9,7 @@
 - **Target hosting:** Hostinger shared hosting
 - **Tampilan:** Nuansa hijau, responsif untuk ponsel dan desktop
 - **Credit:** `Credit by Anas Fajar Pratama` (dapat diubah melalui `VITE_CANDIDATE_NAME`)
+- **Link hosting:** https://bekamcare.kebunkode.com
 - **Data:** Seluruh pasien, kunjungan, dan contoh rekam medis menggunakan data fiktif
 
 ## 2. Tujuan & Ruang Lingkup

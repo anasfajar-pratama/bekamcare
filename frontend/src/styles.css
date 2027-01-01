@@ -1632,12 +1632,117 @@ textarea:focus-visible {
   font-size: 0.71rem;
 }
 
+.login-demo-creds strong {
+  display: inline-block;
+  min-width: 50px;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.login-demo-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.login-demo-actions .btn {
+  padding: 8px 10px;
+  font-size: 0.75rem;
+}
+
 .login-credit {
   margin: 22px 0 0;
   text-align: center;
   font-size: 0.71rem;
   line-height: 1.6;
   color: var(--muted);
+}
+
+.login-page.login-simple {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 36px 20px;
+  background:
+    radial-gradient(circle at 16% 12%, rgba(92, 216, 170, 0.25), transparent 42%),
+    radial-gradient(circle at 86% 86%, rgba(50, 163, 124, 0.22), transparent 46%),
+    linear-gradient(152deg, #052a1e 0%, #0a3d2c 46%, #0f5c41 100%);
+}
+
+.login-page.login-simple::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent 80%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent 80%);
+  pointer-events: none;
+}
+
+.login-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 430px;
+}
+
+.login-simple-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.login-simple-brand .brand-name {
+  color: #fff;
+}
+
+.login-simple-brand .brand-sub {
+  color: #8ac4aa;
+}
+
+.login-card-solid {
+  width: 100%;
+  max-width: none;
+  padding: 28px 26px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.6);
+}
+
+.login-card-solid .login-form {
+  margin-top: 22px;
+}
+
+.login-card-solid .login-credit {
+  margin-top: 20px;
+}
+
+@media (max-width: 620px) {
+  .login-page.login-simple {
+    padding: 26px 14px;
+  }
+
+  .login-card-solid {
+    padding: 22px 18px 18px;
+    border-radius: 18px;
+  }
+
+  .login-simple-brand {
+    margin-bottom: 18px;
+  }
+
+  .login-simple-brand .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
 }
 
 /* ---------- Dashboard ---------- */

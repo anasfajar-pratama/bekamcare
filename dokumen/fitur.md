@@ -3,9 +3,9 @@
 Aplikasi konsultasi dan rekam medis digital untuk pusat bekam. Sederhana, responsif ponsel, bernuansa hijau, dan mencakup kebutuhan operasional harian: pendaftaran pasien, konsultasi, ringkasan anamnesis AI, terapi bekam, jadwal kontrol, laporan, hingga master data titik bekam.
 
 ## 1. Autentikasi & Sesi
-- Halaman login split-screen hijau dengan branding BekamCare.
+- Halaman login terpusat: hanya kartu form login di tengah layar dengan latar hijau dan branding BekamCare (tanpa panel samping).
 - Login email + kata sandi; token disimpan di localStorage dan dikirim otomatis sebagai `Authorization: Bearer`.
-- Tombol **"Masuk dengan Akun Demo"** mengisi & memproses akun admin sekali klik.
+- Dua tombol masuk cepat: **Masuk sebagai Admin** dan **Masuk sebagai Terapis** — masing-masing langsung login memakai akun demo (kredensial juga ditampilkan).
 - Akun demo:
   - Admin: `admin@pusatbekam.test` / `password`
   - Terapis: `terapis@pusatbekam.test` / `password`

@@ -159,6 +159,8 @@ Tampil di halaman login, sidebar, dan footer aplikasi. Setelah mengubah, jalanka
 
 ## 8. Panduan Deploy ke Hostinger Shared Hosting
 > Hasil build React sudah tersedia di `backend/public` (`index.html`, `assets/`, `favicon.svg`). Node.js tidak perlu diinstal di Hostinger.
+>
+> **Domain aplikasi:** https://bekamcare.kebunkode.com
 
 ### Langkah 1 — Siapkan database MySQL
 1. Masuk **hPanel → Databases → MySQL Databases**.
@@ -189,7 +191,7 @@ Tampil di halaman login, sidebar, dan footer aplikasi. Setelah mengubah, jalanka
    ```env
    APP_ENV=production
    APP_DEBUG=false
-   APP_URL=https://domainanda.com
+   APP_URL=https://bekamcare.kebunkode.com
    APP_KEY=base64:...   # hasil generate
    DB_CONNECTION=mysql
    DB_HOST=localhost
@@ -223,7 +225,7 @@ php artisan view:cache
 ### Langkah 6 — HTTPS & verifikasi
 1. Aktifkan **SSL gratis** di hPanel dan paksa HTTPS; pastikan `APP_URL` memakai `https://`.
 2. Buka domain → halaman login tampil.
-3. Klik **Masuk dengan Akun Demo** → dashboard.
+3. Klik **Masuk sebagai Admin** (atau **Masuk sebagai Terapis**) → dashboard.
 4. Uji refresh halaman dalam seperti `/pasien/1` dan `/konsultasi/24` (SPA fallback berjalan via `SpaController` + `.htaccess`).
 5. Uji **Proses dengan AI**, simpan rekam medis, **Cetak**, dan **Export CSV**.
 

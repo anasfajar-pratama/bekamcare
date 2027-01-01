@@ -7,6 +7,7 @@ Sistem konsultasi dan rekam medis digital untuk **PT Pusat Bekam Internasional**
 - **AI:** engine analisis anamnesis lokal (tanpa API key eksternal)
 - **Data:** seluruh pasien & rekam medis adalah data fiktif
 - **Credit by:** Anas Fajar Pratama (ubah via `frontend/.env` → `VITE_CANDIDATE_NAME`)
+- **Link aplikasi:** https://bekamcare.kebunkode.com
 
 ## Struktur
 - `backend/` — Laravel 12 REST API, migrasi, seeder, `AnamnesisAiService`, SQL dump (`database/pusat_bekam.sql`), dan hasil build React di `public/`

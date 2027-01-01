@@ -1,16 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import {
-  ArrowRight,
-  CalendarCheck,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { BrandMark, Spinner } from '../components/ui'
 import {
@@ -21,31 +11,10 @@ import {
 } from '../lib/constants'
 import { extractErrorMessage } from '../lib/api'
 
-const FEATURES = [
-  {
-    icon: Sparkles,
-    title: 'AI Anamnesis Summarizer',
-    text: 'Mengolah catatan anamnesis menjadi ringkasan SOAP terstruktur, lengkap dengan gejala terdeteksi dan tanda peringatan.',
-  },
-  {
-    icon: Users,
-    title: 'Rekam Medis Terpusat',
-    text: 'Data pasien, riwayat kunjungan, terapi bekam, dan jadwal kontrol tersimpan rapi dalam satu sistem.',
-  },
-  {
-    icon: CalendarCheck,
-    title: 'Tindak Lanjut Terjadwal',
-    text: 'Jadwal kontrol otomatis terbentuk dari konsultasi dan mudah dipantau statusnya.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Siap Shared Hosting',
-    text: 'Dibangun dengan Laravel, MySQL, dan React — ringan dan siap di-hosting di Hostinger.',
-  },
+const DEMO_ACCOUNTS = [
+  { role: 'Admin', email: 'admin@pusatbekam.test', password: 'password' },
+  { role: 'Terapis', email: 'terapis@pusatbekam.test', password: 'password' },
 ]
-
-const DEMO_EMAIL = 'admin@pusatbekam.test'
-const DEMO_PASSWORD = 'password'
 
 export default function Login() {
   const { user, login } = useAuth()
@@ -55,6 +24,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [demoPending, setDemoPending] = useState(null)
   const [error, setError] = useState('')
 
   if (user) {
@@ -75,81 +45,34 @@ export default function Login() {
     }
   }
 
-  const handleDemoLogin = async () => {
-    setEmail(DEMO_EMAIL)
-    setPassword(DEMO_PASSWORD)
+  const handleDemoLogin = async (account) => {
+    setEmail(account.email)
+    setPassword(account.password)
     setError('')
+    setDemoPending(account.role)
     setSubmitting(true)
     try {
-      await login(DEMO_EMAIL, DEMO_PASSWORD)
+      await login(account.email, account.password)
     } catch (err) {
       setError(extractErrorMessage(err))
     } finally {
       setSubmitting(false)
+      setDemoPending(null)
     }
   }
 
   return (
-    <div className="login-page">
-      <section className="login-hero">
-        <div>
-          <div className="brand">
-            <BrandMark size={46} />
-            <div>
-              <div className="brand-name">{APP_NAME}</div>
-              <div className="brand-sub">{APP_TAGLINE}</div>
-            </div>
-          </div>
-
-          <div className="login-hero-body">
-            <span className="hero-badge">
-              <Sparkles size={14} /> AI Digital Medical Record
-            </span>
-            <h1 className="login-headline">
-              Rekam medis bekam yang <span>rapi dan cerdas.</span>
-            </h1>
-            <p className="login-lead">
-              Sistem konsultasi dan rekam medis untuk pusat bekam yang mengolah hasil anamnesis
-              menjadi ringkasan terstruktur secara otomatis.
-            </p>
-
-            <div className="login-features">
-              {FEATURES.map((feature) => {
-                const Icon = feature.icon
-                return (
-                  <div key={feature.title} className="login-feature">
-                    <div className="feature-icon">
-                      <Icon size={18} />
-                    </div>
-                    <div>
-                      <div className="feature-title">{feature.title}</div>
-                      <div className="feature-text">{feature.text}</div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
+    <div className="login-page login-simple">
+      <div className="login-shell">
+        <div className="login-simple-brand brand">
+          <BrandMark size={46} />
+          <div>
+            <div className="brand-name">{APP_NAME}</div>
+            <div className="brand-sub">{APP_TAGLINE}</div>
           </div>
         </div>
 
-        <div className="login-hero-foot">
-          <span>Credit by <strong>{CANDIDATE_NAME}</strong></span>
-          <span>{CLINIC_NAME} • Data pasien fiktif</span>
-        </div>
-      </section>
-
-      <section className="login-panel">
-        <div className="login-card">
-          <div className="login-mobile-brand">
-            <div className="brand">
-              <BrandMark size={38} />
-              <div>
-                <div className="brand-name">{APP_NAME}</div>
-                <div className="brand-sub">{APP_TAGLINE}</div>
-              </div>
-            </div>
-          </div>
-
+        <div className="login-card login-card-solid">
           <span className="eyebrow">Selamat datang</span>
           <h2 className="login-title">Masuk ke Aplikasi</h2>
           <p className="login-card-sub">
@@ -220,17 +143,32 @@ export default function Login() {
               <span>Data pasien fiktif</span>
             </div>
             <div className="login-demo-creds">
-              <span>Email <code>{DEMO_EMAIL}</code></span>
-              <span>Sandi <code>{DEMO_PASSWORD}</code></span>
+              {DEMO_ACCOUNTS.map((account) => (
+                <span key={account.email}>
+                  <strong>{account.role}</strong> <code>{account.email}</code>
+                </span>
+              ))}
+              <span><strong>Sandi</strong> <code>password</code></span>
             </div>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm btn-block"
-              onClick={handleDemoLogin}
-              disabled={submitting}
-            >
-              Masuk dengan Akun Demo
-            </button>
+            <div className="login-demo-actions">
+              {DEMO_ACCOUNTS.map((account, index) => (
+                <button
+                  key={account.email}
+                  type="button"
+                  className={`btn btn-sm btn-block ${index === 0 ? 'btn-primary' : 'btn-outline'}`}
+                  onClick={() => handleDemoLogin(account)}
+                  disabled={submitting}
+                >
+                  {demoPending === account.role ? (
+                    <>
+                      <Spinner size={15} /> Memproses...
+                    </>
+                  ) : (
+                    `Masuk sebagai ${account.role}`
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
 
           <p className="login-credit">
@@ -239,7 +177,7 @@ export default function Login() {
             Data pasien fiktif untuk keperluan demo • {CLINIC_NAME}
           </p>
         </div>
-      </section>
+      </div>
     </div>
   )
 }
