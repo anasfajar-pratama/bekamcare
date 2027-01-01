@@ -72,7 +72,7 @@ export default function Consultations() {
       <div className="page-head">
         <div>
           <h1 className="page-title">Kunjungan & Rekam Medis</h1>
-          <p className="page-sub">Daftar konsultasi, terapi bekam, dan ringkasan anamnesis terstruktur hasil olahan AI.</p>
+          <p className="page-sub">Daftar konsultasi, terapi bekam, dan ringkasan anamnesi terstruktur.</p>
         </div>
         <div className="page-actions">
           <Link to="/konsultasi/baru" className="btn btn-primary">
@@ -199,7 +199,7 @@ export default function Consultations() {
             description={
               hasFilter
                 ? 'Coba ubah kata kunci atau filter yang digunakan.'
-                : 'Mulai konsultasi baru untuk mengolah anamnesis menjadi ringkasan terstruktur dengan AI.'
+                : 'Mulai konsultasi baru untuk mengolah anamnesi menjadi ringkasan terstruktur.'
             }
             action={hasFilter ? (
               <button type="button" className="btn btn-outline" onClick={resetFilters}>

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BekamPoint;
-use App\Services\AnamnesisAiService;
+use App\Services\AnamnesiSummaryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -30,7 +30,7 @@ class BekamPointController extends Controller
 
         return response()->json([
             'data' => $query->orderBy('id')->get(),
-            'categories' => AnamnesisAiService::CATEGORIES,
+            'categories' => AnamnesiSummaryService::CATEGORIES,
         ]);
     }
 
@@ -69,7 +69,7 @@ class BekamPointController extends Controller
 
     private function rules(?int $ignoreId = null): array
     {
-        $categoryKeys = array_keys(AnamnesisAiService::CATEGORIES);
+        $categoryKeys = array_keys(AnamnesiSummaryService::CATEGORIES);
 
         return [
             'code' => [

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\AiController;
+use App\Http\Controllers\AnamnesiSummaryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BekamPointController;
 use App\Http\Controllers\ConsultationController;
@@ -24,7 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/patients/{patient}', [PatientController::class, 'update']);
     Route::delete('/patients/{patient}', [PatientController::class, 'destroy']);
 
-    Route::post('/ai/summarize', [AiController::class, 'summarize']);
+    Route::post('/anamnesi/summarize', [AnamnesiSummaryController::class, 'summarize']);
 
     Route::get('/consultations', [ConsultationController::class, 'index']);
     Route::post('/consultations', [ConsultationController::class, 'store']);

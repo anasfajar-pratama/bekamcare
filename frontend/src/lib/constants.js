@@ -1,5 +1,5 @@
 export const APP_NAME = 'BekamCare'
-export const APP_TAGLINE = 'AI Digital Medical Record'
+export const APP_TAGLINE = 'Rekam Medis Digital'
 export const CLINIC_NAME = import.meta.env.VITE_CLINIC_NAME || 'PT Pusat Bekam Internasional'
 export const CANDIDATE_NAME = import.meta.env.VITE_CANDIDATE_NAME || 'Anas Fajar Pratama'
 
@@ -205,7 +205,7 @@ export function buildAnalysisFromConsultation(consultation) {
     alerts: base.alerts || [],
     vital_signs: base.vital_signs || [],
     recommended_points: base.recommended_points || [],
-    disclaimer: base.disclaimer || 'Ringkasan AI bersifat asistif untuk dokumentasi dan bukan pengganti diagnosis atau evaluasi tenaga kesehatan.',
+    disclaimer: base.disclaimer || 'Ringkasan Anamnesi bersifat asistif untuk dokumentasi dan bukan pengganti diagnosis atau evaluasi tenaga kesehatan.',
   }
 }
 

@@ -6,7 +6,7 @@ use App\Models\BekamPoint;
 use App\Models\Consultation;
 use App\Models\FollowUp;
 use App\Models\Patient;
-use App\Services\AnamnesisAiService;
+use App\Services\AnamnesiSummaryService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -85,7 +85,7 @@ class ConsultationController extends Controller
         return response()->json($consultations);
     }
 
-    public function store(Request $request, AnamnesisAiService $aiService): JsonResponse
+    public function store(Request $request, AnamnesiSummaryService $summaryService): JsonResponse
     {
         $validated = $request->validate($this->rules());
         $patient = Patient::findOrFail($validated['patient_id']);
@@ -94,14 +94,14 @@ class ConsultationController extends Controller
             ? Carbon::parse($validated['visit_date'])
             : now();
 
-        $analysis = $aiService->analyze($validated, $patient);
+        $analysis = $summaryService->analyze($validated, $patient);
 
         $consultation = Consultation::create([
             ...Arr::only($validated, self::FIELDS),
             'patient_id' => $patient->id,
             'user_id' => $request->user()->id,
             'visit_date' => $visitDate,
-            ...$this->aiColumns($analysis),
+            ...$this->summaryColumns($analysis),
             'bekam_points' => $this->pointSnapshot($validated['bekam_points'] ?? []),
         ]);
 
@@ -128,12 +128,12 @@ class ConsultationController extends Controller
         return response()->json(['consultation' => $consultation]);
     }
 
-    public function update(Request $request, Consultation $consultation, AnamnesisAiService $aiService): JsonResponse
+    public function update(Request $request, Consultation $consultation, AnamnesiSummaryService $summaryService): JsonResponse
     {
         $validated = $request->validate($this->rules());
         $patient = Patient::findOrFail($validated['patient_id']);
 
-        $analysis = $aiService->analyze($validated, $patient);
+        $analysis = $summaryService->analyze($validated, $patient);
 
         $visitDate = ! empty($validated['visit_date'])
             ? Carbon::parse($validated['visit_date'])
@@ -143,7 +143,7 @@ class ConsultationController extends Controller
             ...Arr::only($validated, self::FIELDS),
             'patient_id' => $patient->id,
             'visit_date' => $visitDate,
-            ...$this->aiColumns($analysis),
+            ...$this->summaryColumns($analysis),
             'bekam_points' => $this->pointSnapshot($validated['bekam_points'] ?? []),
         ]);
 
@@ -171,7 +171,7 @@ class ConsultationController extends Controller
         return [
             'patient_id' => ['required', 'integer', 'exists:patients,id'],
             'visit_date' => ['nullable', 'date'],
-            'visit_type' => ['required', 'in:'.implode(',', AnamnesisAiService::VISIT_TYPES)],
+            'visit_type' => ['required', 'in:'.implode(',', AnamnesiSummaryService::VISIT_TYPES)],
             'chief_complaint' => ['required', 'string', 'max:1000'],
             'duration' => ['nullable', 'string', 'max:100'],
             'severity' => ['nullable', 'in:ringan,sedang,berat'],
@@ -185,7 +185,7 @@ class ConsultationController extends Controller
             'temperature' => ['nullable', 'numeric', 'min:30', 'max:45'],
             'respiration' => ['nullable', 'integer', 'min:0', 'max:80'],
             'physical_exam' => ['nullable', 'string', 'max:5000'],
-            'therapy_type' => ['nullable', 'in:'.implode(',', AnamnesisAiService::THERAPY_TYPES)],
+            'therapy_type' => ['nullable', 'in:'.implode(',', AnamnesiSummaryService::THERAPY_TYPES)],
             'bekam_points' => ['nullable', 'array'],
             'bekam_points.*' => ['integer', 'exists:bekam_points,id'],
             'therapy_notes' => ['nullable', 'string', 'max:5000'],
@@ -194,7 +194,7 @@ class ConsultationController extends Controller
         ];
     }
 
-    private function aiColumns(array $analysis): array
+    private function summaryColumns(array $analysis): array
     {
         return [
             'ai_subjective' => $analysis['summary']['subjective'],

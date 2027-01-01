@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Models\BekamPoint;
 use App\Models\Patient;
 
-class AnamnesisAiService
+class AnamnesiSummaryService
 {
     public const CATEGORIES = [
         'musculoskeletal' => 'Nyeri Muskuloskeletal & Pegal Linu',
@@ -284,7 +284,7 @@ class AnamnesisAiService
         if ($dangerCount > 0) {
             $assessmentParts[] = 'Terdapat '.$dangerCount.' tanda peringatan medis yang perlu dievaluasi sebelum tindakan.';
         }
-        $assessmentParts[] = 'Catatan: Ringkasan ini dihasilkan oleh AI sebagai alat bantu dokumentasi, bukan diagnosis medis definitif.';
+        $assessmentParts[] = 'Catatan: Ringkasan ini disusun otomatis sebagai alat bantu dokumentasi, bukan diagnosis medis definitif.';
 
         $planParts = [];
         if ($recommendedPoints) {
@@ -329,7 +329,7 @@ class AnamnesisAiService
             'recommended_points' => $recommendedPoints,
             'education' => $education,
             'follow_up_suggestion' => $followUp,
-            'disclaimer' => 'Ringkasan AI bersifat asistif untuk dokumentasi dan bukan pengganti diagnosis atau evaluasi tenaga kesehatan.',
+            'disclaimer' => 'Ringkasan anamnesi ini bersifat asistif untuk dokumentasi dan bukan pengganti diagnosis atau evaluasi tenaga kesehatan.',
             'generated_at' => now()->toDateTimeString(),
         ];
     }

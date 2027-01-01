@@ -1,6 +1,6 @@
-# Daftar Fitur — BekamCare (AI Digital Medical Record)
+# Daftar Fitur — BekamCare (Rekam Medis Digital)
 
-Aplikasi konsultasi dan rekam medis digital untuk pusat bekam. Sederhana, responsif ponsel, bernuansa hijau, dan mencakup kebutuhan operasional harian: pendaftaran pasien, konsultasi, ringkasan anamnesis AI, terapi bekam, jadwal kontrol, laporan, hingga master data titik bekam.
+Aplikasi konsultasi dan rekam medis digital untuk pusat bekam. Sederhana, responsif ponsel, bernuansa hijau, dan mencakup kebutuhan operasional harian: pendaftaran pasien, konsultasi, ringkasan anamnesi, terapi bekam, jadwal kontrol, laporan, hingga master data titik bekam.
 
 ## 1. Autentikasi & Sesi
 - Halaman login terpusat: hanya kartu form login di tengah layar dengan latar hijau dan branding BekamCare (tanpa panel samping).
@@ -16,7 +16,7 @@ Aplikasi konsultasi dan rekam medis digital untuk pusat bekam. Sederhana, respon
 ## 2. Dashboard Operasional
 - Empat kartu statistik: Total Pasien, Total Kunjungan, Kunjungan Bulan Ini, Jadwal Kontrol Aktif (dengan info jadwal terlambat).
 - Grafik batang **Tren Kunjungan 6 Bulan Terakhir**.
-- **Distribusi Kategori Keluhan** (top 6 dari kategori utama hasil ringkasan AI, bar horizontal).
+- **Distribusi Kategori Keluhan** (top 6 dari kategori utama hasil ringkasan anamnesi, bar horizontal).
 - **Jadwal Kontrol Terdekat** (menampilkan pasien, catatan, tanggal, badge terlambat/terjadwal, link ke halaman kontrol).
 - **Kunjungan Terbaru** (pasien, keluhan, tanggal, kategori, link ke detail rekam medis).
 - Aksi cepat: **Tambah Pasien** dan **Konsultasi Baru**.
@@ -46,36 +46,36 @@ Aplikasi konsultasi dan rekam medis digital untuk pusat bekam. Sederhana, respon
 
 ### Form Konsultasi (Buat & Edit)
 - **Data Kunjungan:** pilih pasien (searchable via daftar 100 pasien terbaru, tampil ringkasan pasien: usia, alergi, riwayat), tanggal & waktu kunjungan (default WIB saat ini), jenis kunjungan.
-- **Anamnesis & Pemeriksaan:**
-  - Keluhan utama, lama keluhan, intensitas (ringan/sedang/berat), catatan anamnesis bebas.
+- **Anamnesi & Pemeriksaan:**
+  - Keluhan utama, lama keluhan, intensitas (ringan/sedang/berat), catatan anamnesi bebas.
   - Riwayat penyakit dahulu, riwayat keluarga, alergi, pola hidup.
   - Tanda vital: tekanan darah (mmHg), nadi (x/menit), suhu (°C), pernapasan (x/menit).
   - Pemeriksaan fisik.
-  - Tombol **"Isi Contoh"** mengisi anamnesis demo sekali klik (memudahkan penilaian/penggunaan).
-  - Tombol **"Proses dengan AI"** memanggil endpoint `/api/ai/summarize` dan menampilkan ringkasan SOAP secara langsung di panel samping (sticky di desktop, scroll ke panel di ponsel).
+  - Tombol **"Isi Contoh"** mengisi anamnesi demo sekali klik (memudahkan penilaian/penggunaan).
+  - Tombol **"Buat Ringkasan Anamnesi"** memanggil endpoint `/api/anamnesi/summarize` dan menampilkan ringkasan SOAP secara langsung di panel samping (sticky di desktop, scroll ke panel di ponsel).
 - **Terapi & Tindak Lanjut:**
   - Jenis terapi: Bekam Kering, Bekam Basah, Bekam Kering + Basah, Konsultasi Saja.
-  - Pemilih titik bekam berbentuk kartu checklist; titik rekomendasi AI bertanda "AI" dan otomatis terpilih bila belum ada pilihan (bisa diubah manual, tombol pilih semua rekomendasi / kosongkan).
+  - Pemilih titik bekam berbentuk kartu checklist; titik bekam rekomendasi bertanda "Saran" dan otomatis terpilih bila belum ada pilihan (bisa diubah manual, tombol pilih semua rekomendasi / kosongkan).
   - Catatan terapi.
-  - Jadwal kontrol opsional + catatan kontrol; tombol **"Terapkan tanggal"** dari saran interval AI.
-- Simpan rekam medis (POST) / perbarui (PUT); backend selalu menghitung ulang ringkasan AI agar konsisten.
-- Edit mode memuat ulang semua data termasuk ringkasan AI, titik bekam snapshot, dan jadwal kontrol pending.
+  - Jadwal kontrol opsional + catatan kontrol; tombol **"Terapkan tanggal"** dari saran interval kontrol pada ringkasan anamnesi.
+- Simpan rekam medis (POST) / perbarui (PUT); backend selalu menghitung ulang ringkasan anamnesi agar konsisten.
+- Edit mode memuat ulang semua data termasuk ringkasan anamnesi, titik bekam snapshot, dan jadwal kontrol pending.
 
 ### Detail Rekam Medis
 - Header hijau berisi jenis kunjungan, tanggal, nama pasien, No. RM, jenis kelamin & usia, terapis, kategori utama.
 - Aksi: **Cetak** (print-ready/PDF), **Edit**, **Hapus** (dengan konfirmasi).
-- **Ringkasan AI**:
+- **Ringkasan Anamnesi**:
   - Alert tanda peringatan `danger`/`caution` (nyeri dada, neurologis akut, perdarahan, sesak berat, TD tinggi, demam, kehamilan, pengencer darah, diabetes).
   - Chip interpretasi tanda vital berwarna (normal/warning/danger).
   - Empat blok SOAP: Subjektif, Objektif, Asesmen, Rencana.
   - Chip gejala terdeteksi, kategori keluhan, rekomendasi titik bekam, disclaimer.
-- **Anamnesis & Pemeriksaan:** seluruh isian asli konsultasi ditampilkan rapi.
+- **Anamnesi & Pemeriksaan:** seluruh isian asli konsultasi ditampilkan rapi.
 - **Terapi & Tindak Lanjut:** jenis terapi, daftar titik bekam diterapkan (nama + daerah), catatan terapi, jadwal kontrol beserta status/terlambat.
 - Sidebar: data pasien (link profil), tanda vital, informasi kunjungan.
 - **Print stylesheet**: menyembunyikan sidebar/tombol/footer, menampilkan header resmi `PT Pusat Bekam Internasional — Rekam Medis Digital`, No. RM, nomor kunjungan, dan seluruh isi rekam medis. Cetak via browser → Simpan sebagai PDF.
 
-## 5. AI Anamnesis Summarizer (Fitur Unggulan)
-- Mengolah teks anamnesis + data terstruktur + tanda vital menjadi **ringkasan terstruktur SOAP** dalam Bahasa Indonesia.
+## 5. Ringkasan Anamnesi (Fitur Unggulan)
+- Mengolah teks anamnesi + data terstruktur + tanda vital menjadi **ringkasan terstruktur SOAP** dalam Bahasa Indonesia.
 - Ekstraksi **gejala** dari 26+ pola gejala (nyeri punggung/pinggang, nyeri/kaku leher, bahu, lutut, sendi, pegal linu, kesemutan, sakit kepala/migrain, pusing/vertigo, insomnia, cemas/stres, mudah lelah, maag/lambung, kembung/mual, gangguan BAB, sesak, batuk/flu, alergi, berdebar/nyeri dada, hipertensi, kolesterol, diabetes, asam urat, berat badan, nyeri haid, jerawat/kulit, demam).
 - **Deteksi 12 kategori keluhan** dengan skor prioritas primary + secondary: Muskuloskeletal & Pegal Linu, Sakit Kepala & Pusing, Gangguan Tidur, Stres & Kecemasan, Gangguan Pencernaan, Pernapasan & Alergi, Tekanan Darah & Kardiovaskular, Metabolik, Kesehatan Wanita, Kulit & Dermatologi, Kelelahan, Keluhan Umum.
 - **Penanganan negasi** (“tidak ada nyeri dada”, “tidak ada mual”, “tanpa keluhan”, dll.) agar tidak memicu gejala/alert palsu.
@@ -111,7 +111,7 @@ Aplikasi konsultasi dan rekam medis digital untuk pusat bekam. Sederhana, respon
 
 ## 8. Master Data Titik Bekam
 - 14 titik bekam standar pusat bekam sudah tersedia (Al-Akhda'ain, Al-Kahil, Al-Katifain, Al-Matnain, Al-Warik, Al-Rukbatain, Al-Qolb, Al-Kabid, Al-Kidnah, Al-Ma'idah, Al-Wajh, An-Naqrah, Al-Aqibain, Al-Qadam).
-- Setiap titik memiliki: kode, nama, daerah/lokasi, indikasi, deskripsi & catatan keamanan, kategori keluhan yang relevan (untuk AI), status aktif/nonaktif.
+- Setiap titik memiliki: kode, nama, daerah/lokasi, indikasi, deskripsi & catatan keamanan, kategori keluhan yang relevan (untuk ringkasan anamnesi), status aktif/nonaktif.
 - Pencarian berdasarkan kode/nama/daerah/indikasi/kategori.
 - Tambah, edit, hapus lewat modal; pilihan kategori keluhan berbentuk chip checkbox.
 - Hapus titik tidak merusak rekam medis lama karena data titik di kunjungan disimpan sebagai snapshot.
@@ -129,10 +129,10 @@ Aplikasi konsultasi dan rekam medis digital untuk pusat bekam. Sederhana, respon
 ## 10. Data Demo Fiktif (Seeder)
 - 2 akun (Admin Pusat Bekam, Terapis Fajar).
 - 14 pasien fiktif dengan data lengkap (nama, tanggal lahir, kontak, alamat, pekerjaan, golongan darah, alergi, riwayat, catatan).
-- 14 titik bekam beserta kategori AI.
+- 14 titik bekam beserta kategori keluhan.
 - 24 kunjungan tersebar 6 bulan terakhir (Agustus 2026 – Januari 2027) dengan berbagai kategori: muskuloskeletal, kardiovaskular, sakit kepala, pencernaan, gangguan tidur, pernapasan, kesehatan wanita, kulit, metabolik, kelelahan.
 - 24 jadwal kontrol: 8 pending (termasuk 1 terlambat dan beberapa mendatang), 16 selesai.
-- Seluruh ringkasan SOAP pada data seed dihasilkan oleh engine AI yang sama (bukan hardcode), sehingga konsisten dengan fitur.
+- Seluruh ringkasan SOAP pada data seed dihasilkan oleh engine ringkasan anamnesi yang sama (bukan hardcode), sehingga konsisten dengan fitur.
 
 ## 11. Kesiapan Operasional & Hosting
 - SPA dan API satu domain; hasil build React sudah berada di `backend/public`.

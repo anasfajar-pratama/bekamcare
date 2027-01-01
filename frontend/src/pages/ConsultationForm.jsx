@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { api, extractErrorMessage } from '../lib/api'
 import { PageLoader, Spinner } from '../components/ui'
-import AiSummary from '../components/AiSummary'
+import AnamnesiSummary from '../components/AnamnesiSummary'
 import { useToast } from '../context/ToastContext'
 import {
   SEVERITY_LABELS,
@@ -197,7 +197,7 @@ export default function ConsultationForm() {
 
   const fillExample = () => {
     setForm((current) => ({ ...current, ...EXAMPLE }))
-    push('Contoh anamnesis berhasil diisi. Tekan "Proses dengan AI".', 'info')
+    push('Contoh anamnesi berhasil diisi. Tekan "Buat Ringkasan Anamnesi".', 'info')
   }
 
   const buildAnalysisPayload = () => ({
@@ -220,17 +220,17 @@ export default function ConsultationForm() {
   const handleAnalyze = async () => {
     setAiError('')
     if (!form.patient_id) {
-      push('Pilih pasien terlebih dahulu sebelum memproses anamnesis.', 'error')
+      push('Pilih pasien terlebih dahulu sebelum membuat ringkasan anamnesi.', 'error')
       return
     }
     if (!form.chief_complaint.trim() && !form.anamnesis_text.trim()) {
-      push('Isi keluhan utama atau catatan anamnesis terlebih dahulu.', 'error')
+      push('Isi keluhan utama atau catatan anamnesi terlebih dahulu.', 'error')
       return
     }
 
     setAiLoading(true)
     try {
-      const response = await api('/ai/summarize', {
+      const response = await api('/anamnesi/summarize', {
         method: 'POST',
         body: buildAnalysisPayload(),
       })
@@ -247,8 +247,8 @@ export default function ConsultationForm() {
 
       push(
         autoSelected
-          ? 'Ringkasan AI berhasil dibuat. Rekomendasi titik bekam dipilih otomatis.'
-          : 'Ringkasan AI berhasil dibuat.',
+          ? 'Ringkasan Anamnesi berhasil dibuat. Rekomendasi titik bekam dipilih otomatis.'
+          : 'Ringkasan Anamnesi berhasil dibuat.',
         'success'
       )
 
@@ -350,7 +350,7 @@ export default function ConsultationForm() {
         <div>
           <h1 className="page-title">{isEdit ? 'Edit Rekam Medis' : 'Konsultasi Baru'}</h1>
           <p className="page-sub">
-            Isi anamnesis, proses dengan AI untuk memperoleh ringkasan SOAP terstruktur, lalu lengkapi terapi dan jadwal kontrol.
+            Isi anamnesi, buat ringkasan anamnesi terstruktur (SOAP), lalu lengkapi terapi dan jadwal kontrol.
           </p>
         </div>
       </div>
@@ -428,7 +428,7 @@ export default function ConsultationForm() {
 
           <section className="card card-pad">
             <div className="form-section-head">
-              <h2 className="section-title"><span className="num">2</span> Anamnesis & Pemeriksaan</h2>
+              <h2 className="section-title"><span className="num">2</span> Anamnesi & Pemeriksaan</h2>
               <button type="button" className="btn btn-outline btn-sm" onClick={fillExample}>
                 <ClipboardList size={14} /> Isi Contoh
               </button>
@@ -471,16 +471,16 @@ export default function ConsultationForm() {
               </div>
 
               <div className="field">
-                <label className="field-label" htmlFor="anamnesis-text">Catatan Anamnesis</label>
+                <label className="field-label" htmlFor="anamnesis-text">Catatan Anamnesi</label>
                 <textarea
                   id="anamnesis-text"
                   className="textarea"
                   rows={4}
                   value={form.anamnesis_text}
                   onChange={setField('anamnesis_text')}
-                  placeholder="Tuliskan riwayat keluhan pasien secara bebas. AI akan mengekstrak gejala, kategori keluhan, dan tanda peringatan dari catatan ini."
+                  placeholder="Tuliskan riwayat keluhan pasien secara bebas. Ringkasan anamnesi akan mengekstrak gejala, kategori keluhan, dan tanda peringatan dari catatan ini."
                 />
-                <span className="hint">Semakin lengkap catatan anamnesis, semakin akurat ringkasan terstruktur yang dihasilkan AI.</span>
+                <span className="hint">Semakin lengkap catatan anamnesi, semakin akurat ringkasan terstruktur yang dihasilkan.</span>
               </div>
 
               <div className="grid-2">
@@ -616,10 +616,10 @@ export default function ConsultationForm() {
               <div className="ai-actions">
                 <button type="button" className="btn btn-ai" onClick={handleAnalyze} disabled={aiLoading}>
                   {aiLoading ? <Spinner size={17} /> : <Sparkles size={17} />}
-                  {aiLoading ? 'Menganalisis anamnesis...' : 'Proses dengan AI'}
+                  {aiLoading ? 'Menyusun ringkasan anamnesi...' : 'Buat Ringkasan Anamnesi'}
                 </button>
                 <span className="hint ai-actions-hint">
-                  AI menyusun ringkasan SOAP, gejala terdeteksi, tanda peringatan medis, edukasi, dan rekomendasi titik bekam.
+                  Fitur ini menyusun ringkasan SOAP, gejala terdeteksi, tanda peringatan medis, edukasi, dan rekomendasi titik bekam.
                 </span>
               </div>
 
@@ -652,7 +652,7 @@ export default function ConsultationForm() {
                 {recommendedPointIds.size > 0 && (
                   <div className="ai-reco-note">
                     <Sparkles size={14} />
-                    <span>Titik bertanda AI direkomendasikan berdasarkan ringkasan anamnesis.</span>
+                    <span>Titik bertanda Saran direkomendasikan berdasarkan ringkasan anamnesi.</span>
                     <button type="button" className="link-btn" onClick={selectRecommendedPoints}>Pilih rekomendasi</button>
                     {form.bekam_points.length > 0 && (
                       <button
@@ -688,7 +688,7 @@ export default function ConsultationForm() {
                             <span className="point-option-top">
                               <span className="point-code">{point.code}</span>
                               <span className="point-name">{point.name}</span>
-                              {isRecommended && <span className="ai-rec-badge">AI</span>}
+                              {isRecommended && <span className="ai-rec-badge">Saran</span>}
                             </span>
                             <span className="point-region-text">{point.region}</span>
                           </span>
@@ -739,7 +739,7 @@ export default function ConsultationForm() {
               {analysis?.follow_up_suggestion && (
                 <div className="followup-suggestion">
                   <span>
-                    <Sparkles size={13} /> Saran AI: kontrol dalam <strong>{analysis.follow_up_suggestion.interval}</strong>
+                    <Sparkles size={13} /> Saran kontrol ulang: dalam <strong>{analysis.follow_up_suggestion.interval}</strong>
                   </span>
                   {followUpDays && (
                     <button type="button" className="link-btn" onClick={applyFollowUpSuggestion}>
@@ -768,18 +768,18 @@ export default function ConsultationForm() {
                   <Spinner size={14} /> Memperbarui ringkasan...
                 </div>
               )}
-              <AiSummary analysis={analysis} />
+              <AnamnesiSummary analysis={analysis} />
             </div>
           ) : (
             <div className="ai-placeholder">
               <div className="ai-placeholder-icon">
                 {aiLoading ? <Spinner size={24} /> : <Sparkles size={24} />}
               </div>
-              <h3>{aiLoading ? 'AI sedang menganalisis...' : 'Ringkasan AI belum dibuat'}</h3>
+              <h3>{aiLoading ? 'Menyusun ringkasan anamnesi...' : 'Ringkasan Anamnesi belum dibuat'}</h3>
               <p>
                 {aiLoading
                   ? 'Menyusun ringkasan SOAP, gejala terdeteksi, tanda peringatan, dan rekomendasi titik bekam.'
-                  : 'Isi formulir anamnesis di samping, lalu tekan tombol "Proses dengan AI" untuk mengubah catatan anamnesis menjadi ringkasan terstruktur.'}
+                  : 'Isi formulir anamnesi di samping, lalu tekan tombol "Buat Ringkasan Anamnesi" untuk mengubah catatan anamnesi menjadi ringkasan terstruktur.'}
               </p>
               <div className="soap-mini">
                 {[
@@ -795,7 +795,7 @@ export default function ConsultationForm() {
                 ))}
               </div>
               <div className="ai-placeholder-foot">
-                <Stethoscope size={15} /> Hasil AI dapat ditinjau dan disimpan bersama rekam medis.
+                <Stethoscope size={15} /> Hasil ringkasan anamnesi dapat ditinjau dan disimpan bersama rekam medis.
               </div>
             </div>
           )}

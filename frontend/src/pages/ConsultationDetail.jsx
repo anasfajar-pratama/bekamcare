@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { api, extractErrorMessage } from '../lib/api'
 import { ConfirmDialog, EmptyState, PageLoader } from '../components/ui'
-import AiSummary from '../components/AiSummary'
+import AnamnesiSummary from '../components/AnamnesiSummary'
 import { useToast } from '../context/ToastContext'
 import {
   APP_NAME,
@@ -163,14 +163,14 @@ export default function ConsultationDetail() {
       <div className="detail-grid">
         <div className="detail-main">
           <section className="card card-pad">
-            <AiSummary analysis={analysis} />
+            <AnamnesiSummary analysis={analysis} />
           </section>
 
           <section className="card">
             <div className="card-head">
               <div>
-                <h2 className="card-title">Anamnesis & Pemeriksaan</h2>
-                <p className="card-sub">Catatan langsung dari konsultasi yang menjadi dasar ringkasan AI.</p>
+                <h2 className="card-title">Anamnesi & Pemeriksaan</h2>
+                <p className="card-sub">Catatan langsung dari konsultasi yang menjadi dasar ringkasan anamnesi.</p>
               </div>
             </div>
             <div className="card-body">
@@ -190,7 +190,7 @@ export default function ConsultationDetail() {
                   </span>
                 </div>
                 <div className="info-row">
-                  <span className="info-key">Catatan Anamnesis</span>
+                  <span className="info-key">Catatan Anamnesi</span>
                   <span className="info-val">{consultation.anamnesis_text || '—'}</span>
                 </div>
                 <div className="info-row">

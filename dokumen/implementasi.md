@@ -1,11 +1,11 @@
-# Implementasi Teknis — BekamCare (AI Digital Medical Record)
+# Implementasi Teknis — BekamCare (Rekam Medis Digital)
 
-Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secara teknis: struktur kode, alur data, detail backend dan frontend, engine AI anamnesis, pengujian, serta keputusan desain. Untuk daftar fitur lihat `fitur.md`, untuk stack & panduan hosting lihat `techstack.md`, untuk progres lihat `liststatuspembuatan.md`.
+Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secara teknis: struktur kode, alur data, detail backend dan frontend, engine ringkasan anamnesi, pengujian, serta keputusan desain. Untuk daftar fitur lihat `fitur.md`, untuk stack & panduan hosting lihat `techstack.md`, untuk progres lihat `liststatuspembuatan.md`.
 
 - **Stack:** Laravel 12.78 (PHP 8.2) + MySQL/MariaDB + React 19 + Vite 8
 - **Lokasi proyek:** `backend/` (API + SPA build), `frontend/` (source React), `dokumen/`
 - **Autentikasi:** Laravel Sanctum bearer token
-- **AI:** `backend/app/Services/AnamnesisAiService.php` (engine lokal, tanpa API eksternal)
+- **Ringkasan Anamnesi:** `backend/app/Services/AnamnesiSummaryService.php` (engine lokal, tanpa API eksternal)
 
 ---
 
@@ -23,7 +23,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 │  Laravel 12 (backend/public/index.php + .htaccess, core di luar public saat hosting)│
 │  routes/api.php  → Controller → Eloquent Model → MySQL                             │
 │  routes/web.php  → SpaController (catch-all non-api → public/index.html)           │
-│  AnamnesisAiService dipanggil oleh AiController (preview) & ConsultationController  │
+│  AnamnesiSummaryService dipanggil oleh AnamnesiSummaryController (preview) & ConsultationController  │
 └───────────────────────────────────────┬────────────────────────────────────────────┘
                                         │
                                    MySQL `pusat_bekam`
@@ -32,7 +32,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 
 **Prinsip utama:**
 1. **Satu origin:** React di-build ke `backend/public`, sehingga API (`/api/*`) dan SPA (`/`, `/pasien/1`, dst.) berjalan di domain yang sama. Tidak perlu konfigurasi CORS dan tidak perlu Node.js di server hosting.
-2. **Server sebagai sumber kebenaran AI:** preview AI di form memanggil `POST /api/ai/summarize`, tetapi saat rekam medis disimpan/diubah, backend selalu menghitung ulang analisis dengan service yang sama. Jadi data tersimpan selalu konsisten meski pengguna tidak menekan tombol AI.
+2. **Server sebagai sumber kebenaran ringkasan:** preview ringkasan anamnesi di form memanggil `POST /api/anamnesi/summarize`, tetapi saat rekam medis disimpan/diubah, backend selalu menghitung ulang analisis dengan service yang sama. Jadi data tersimpan selalu konsisten meski pengguna tidak menekan tombol **Buat Ringkasan Anamnesi**.
 3. **SPA fallback ter-cache:** route catch-all memakai controller (`SpaController`), bukan closure, sehingga `php artisan route:cache` berhasil untuk produksi.
 
 ---
@@ -46,21 +46,21 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 | `routes/web.php` | Catch-all `/{any?}` → `SpaController` dengan constraint regex mengecualikan `api/`, `up`, `storage/` |
 | `app/Http/Controllers/AuthController.php` | Login (email+password → token Sanctum), `me`, logout (hapus token aktif) |
 | `app/Http/Controllers/PatientController.php` | CRUD pasien, pencarian+pagination, generator No. RM, proteksi hapus |
-| `app/Http/Controllers/ConsultationController.php` | CRUD konsultasi, orkestrasi AI, snapshot titik bekam, sinkronisasi follow-up |
-| `app/Http/Controllers/AiController.php` | Endpoint preview `POST /api/ai/summarize` |
+| `app/Http/Controllers/ConsultationController.php` | CRUD konsultasi, orkestrasi ringkasan anamnesi, snapshot titik bekam, sinkronisasi follow-up |
+| `app/Http/Controllers/AnamnesiSummaryController.php` | Endpoint preview `POST /api/anamnesi/summarize` |
 | `app/Http/Controllers/FollowUpController.php` | List/filter jadwal kontrol, tambah manual, update status/tanggal, hapus |
-| `app/Http/Controllers/BekamPointController.php` | CRUD master titik bekam + validasi kategori AI |
+| `app/Http/Controllers/BekamPointController.php` | CRUD master titik bekam + validasi kategori keluhan |
 | `app/Http/Controllers/DashboardController.php` | Agregasi statistik, tren 6 bulan, distribusi kategori, daftar ringkas |
 | `app/Http/Controllers/ReportController.php` | Laporan per rentang tanggal + export CSV streaming |
 | `app/Http/Controllers/SpaController.php` | Menyajikan `public/index.html` untuk semua route non-API |
-| `app/Services/AnamnesisAiService.php` | Engine analisis anamnesis → SOAP + red flag + rekomendasi titik |
+| `app/Services/AnamnesiSummaryService.php` | Service ringkasan anamnesi → SOAP + red flag + rekomendasi titik |
 | `app/Models/User.php` | Model user (`HasApiTokens`, field `role`) |
 | `app/Models/Patient.php` | Model pasien; cast `birth_date`, appended `age`, relasi konsultasi/follow-up |
 | `app/Models/BekamPoint.php` | Model titik bekam; cast `categories` array, `is_active` boolean |
 | `app/Models/Consultation.php` | Model rekam medis; cast JSON analisis/titik, relasi pasien/terapis/follow-up |
 | `app/Models/FollowUp.php` | Model jadwal kontrol; cast tanggal, appended `is_overdue` |
 | `database/migrations/2027_01_01_100001…100004` | Skema `patients`, `bekam_points`, `consultations`, `follow_ups` |
-| `database/seeders/DatabaseSeeder.php` | Seeder akun, titik bekam, pasien fiktif, konsultasi (via AI service), follow-up |
+| `database/seeders/DatabaseSeeder.php` | Seeder akun, titik bekam, pasien fiktif, konsultasi (via service ringkasan anamnesi), follow-up |
 | `database/pusat_bekam.sql` | Dump MySQL siap import (struktur + data seed) |
 | `config/app.php` | Timezone `Asia/Jakarta`, locale `id` |
 | `.env` / `.env.example` | Konfigurasi lokal / template produksi Hostinger |
@@ -78,7 +78,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 | `src/lib/constants.js` | Konstanta kategori/terapi/status, formatting tanggal WIB, helper interval kontrol, `buildAnalysisFromConsultation` |
 | `src/components/Layout.jsx` | Sidebar desktop + drawer mobile, nav aktif, kartu user, logout, credit & footer |
 | `src/components/ui.jsx` | `BrandMark`, `Spinner`, `PageLoader`, `Modal`, `ConfirmDialog`, `Pagination`, `EmptyState` |
-| `src/components/AiSummary.jsx` | Render alert, chip tanda vital, blok SOAP, tag gejala/kategori, rekomendasi titik, disclaimer |
+| `src/components/AnamnesiSummary.jsx` | Render alert, chip tanda vital, blok SOAP, tag gejala/kategori, rekomendasi titik, disclaimer |
 | `src/components/PatientModal.jsx` | Form tambah/edit pasien (POST/PUT `/patients`) |
 | `src/pages/*.jsx` | 10 halaman: Login, Dashboard, Patients, PatientDetail, Consultations, ConsultationForm, ConsultationDetail, FollowUps, Reports, BekamPoints |
 | `src/styles.css` | Design system CSS murni: variabel warna hijau, komponen, responsif, print stylesheet |
@@ -92,7 +92,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 - **`users`** — `name`, `email` unique, `password` (cast `hashed`), `role` default `terapis` (admin/terapis).
 - **`patients`** — `medical_record_no` unique (`RM-YYYY-XXXX`), `name`, `gender` enum `L/P`, `birth_date`, `phone`, `address`, `occupation`, `blood_type`, `allergies`, `medical_history`, `notes`, timestamps.
 - **`bekam_points`** — `code` unique, `name`, `region`, `indication`, `description`, `categories` JSON, `is_active` boolean.
-- **`consultations`** — `patient_id` FK `restrictOnDelete`, `user_id` FK terapis, `visit_date` datetime, `visit_type`, field anamnesis (chief_complaint, duration, severity, anamnesis_text, history_past, family_history, allergy_note, lifestyle, blood_pressure, pulse, temperature, respiration, physical_exam), kolom hasil AI (`ai_subjective`, `ai_objective`, `ai_assessment`, `ai_plan`, `ai_analysis` JSON, `primary_category_key`, `primary_category_label`), terapi (`therapy_type`, `bekam_points` JSON, `therapy_notes`).
+- **`consultations`** — `patient_id` FK `restrictOnDelete`, `user_id` FK terapis, `visit_date` datetime, `visit_type`, field anamnesi (chief_complaint, duration, severity, anamnesis_text, history_past, family_history, allergy_note, lifestyle, blood_pressure, pulse, temperature, respiration, physical_exam), kolom hasil ringkasan anamnesi (`ai_subjective`, `ai_objective`, `ai_assessment`, `ai_plan`, `ai_analysis` JSON, `primary_category_key`, `primary_category_label`), terapi (`therapy_type`, `bekam_points` JSON, `therapy_notes`).
 - **`follow_ups`** — `patient_id` FK cascade, `consultation_id` nullable FK cascade, `scheduled_date`, `note`, `status` enum `pending/done/cancelled`.
 - **Tabel bawaan Laravel** — `personal_access_tokens` (Sanctum), `sessions`, `cache`, `jobs`, `migrations`.
 
@@ -133,7 +133,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 `ConsultationController` memiliki daftar konstan `FIELDS` (field input yang diizinkan) dan method bantu:
 
 1. **`rules()`** — validasi: `patient_id` exists, `visit_date` date, `visit_type` in `VISIT_TYPES`, `chief_complaint` required, `severity` in ringan/sedang/berat, angka vital (`pulse` 0–300, `temperature` 30–45, `respiration` 0–80), `therapy_type` in `THERAPY_TYPES`, `bekam_points[]` exists di tabel, `follow_up_date` date.
-2. **`store()`** memanggil `AnamnesisAiService::analyze($validated, $patient)` lalu menyimpan:
+2. **`store()`** memanggil `AnamnesiSummaryService::analyze($validated, $patient)` lalu menyimpan:
    - `ai_subjective/objective/assessment/plan` dari `analysis.summary`,
    - `ai_analysis` JSON lengkap,
    - `primary_category_key/label`,
@@ -143,7 +143,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 3. **`syncFollowUp()`**:
    - Jika `follow_up_date` diisi: buat `FollowUp` pending (note default "Kontrol pasca kunjungan") atau perbarui follow-up pending yang sudah ada.
    - Jika dikosongkan: hapus follow-up pending yang terkait (follow-up selesai/dibatalkan dibiarkan).
-4. **`update()`** — sama seperti store, tetapi `patient_id` dan seluruh kolom AI dihitung ulang; `visit_date` jatuh ke nilai lama bila kosong.
+4. **`update()`** — sama seperti store, tetapi `patient_id` dan seluruh kolom ringkasan anamnesi dihitung ulang; `visit_date` jatuh ke nilai lama bila kosong.
 5. **`index()`** — eager load pasien & terapis; filter `search` (keluhan, kategori, nama/No. RM pasien), `patient_id`, `category`, `visit_type`, `date_from`, `date_to`; urut `visit_date desc, id desc`; pagination default 8.
 6. **`destroy()`** — hapus konsultasi (follow-up terkait cascade).
 
@@ -154,8 +154,8 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 - `destroy`: hapus.
 
 ### 4.5 Endpoint master titik bekam
-- `index`: filter `active_only` dan `search` (code/name/region/indication); response menyertakan `categories` (peta key→label dari service AI) agar frontend sinkron.
-- `store`/`update`: validasi kode unik (ignore id saat update), nama, region wajib; `categories.*` harus key valid di `AnamnesisAiService::CATEGORIES`; `is_active` boolean; kode diubah uppercase + trim.
+- `index`: filter `active_only` dan `search` (code/name/region/indication); response menyertakan `categories` (peta key→label dari service ringkasan anamnesi) agar frontend sinkron.
+- `store`/`update`: validasi kode unik (ignore id saat update), nama, region wajib; `categories.*` harus key valid di `AnamnesiSummaryService::CATEGORIES`; `is_active` boolean; kode diubah uppercase + trim.
 - `destroy`: hapus (snapshot di konsultasi tetap aman).
 
 ### 4.6 Dashboard
@@ -181,10 +181,10 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 
 ---
 
-## 5. Implementasi Engine AI (`AnamnesisAiService`)
+## 5. Implementasi Engine Ringkasan Anamnesi (`AnamnesiSummaryService`)
 
 ### 5.1 Input & output
-**Input** (array tervalidasi): field anamnesis + tanda vital + opsional objek `Patient` (untuk usia/jenis kelamin/riwayat).
+**Input** (array tervalidasi): field anamnesi + tanda vital + opsional objek `Patient` (untuk usia/jenis kelamin/riwayat).
 **Output** (`analyze()` mengembalikan array):
 ```php
 [
@@ -221,13 +221,13 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 8. **Rekomendasi titik (`recommendPoints`):** ambil `BekamPoint` aktif, bobot kategori = skor + (5 − indeks prioritas); titik diberi skor dari irisan `point.categories` dengan kategori terdeteksi; alasan diambil kategori dengan bobot terbesar; urut skor desc, ambil maksimal 5.
 9. **Edukasi & saran kontrol:** `educationFor` mengambil tips dari 2 kategori teratas (tanpa duplikat); `followUpSuggestion` — jika ada alert `danger` → interval `Segera`; else `berat → 1–3 hari`, `sedang → 3–7 hari`, `ringan → 7 hari`, default `3–7 hari`.
 10. **Penyusunan narasi:**
-    - **Subjective:** kalimat pembuka pasien (gender/usia dari objek Patient) + keluhan + durasi + intensitas; daftar gejala teridentifikasi; catatan anamnesis; riwayat penyakit/keluarga; alergi (fallback ke data pasien); pola hidup.
+    - **Subjective:** kalimat pembuka pasien (gender/usia dari objek Patient) + keluhan + durasi + intensitas; daftar gejala teridentifikasi; catatan anamnesi; riwayat penyakit/keluarga; alergi (fallback ke data pasien); pola hidup.
     - **Objective:** tanda vital dengan status; pemeriksaan fisik (fallback teks default).
     - **Assessment:** kecenderungan utama, kategori penyerta, gejala terdeteksi, jumlah peringatan danger, disclaimer.
     - **Plan:** rekomendasi titik (nama + region), tindakan & sterilisasi, edukasi, tindak lanjut (saran kontrol).
 
 ### 5.3 Pemakaian di backend & frontend
-- **Preview di form:** `POST /api/ai/summarize` → `AiController::summarize()` memvalidasi input ringan (semua nullable, patient_id opsional exists), ambil `Patient` bila ada, panggil service, balikan `{ analysis }`.
+- **Preview di form:** `POST /api/anamnesi/summarize` → `AnamnesiSummaryController::summarize()` memvalidasi input ringan (semua nullable, patient_id opsional exists), ambil `Patient` bila ada, panggil service, balikan `{ analysis }`.
 - **Penyimpanan:** `ConsultationController::store/update` memanggil service lagi dan menyalin hasil ke kolom-kolom konsultasi (lihat 4.3). Ini menjamin rekam medis tetap memiliki ringkasan walau dibuat lewat API langsung.
 
 ---
@@ -235,11 +235,11 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 ## 6. Implementasi Seeder (`DatabaseSeeder`)
 - Guard idempoten: berhenti jika `User::exists()`.
 - **2 user:** `admin@pusatbekam.test` (role admin, nama "Admin Pusat Bekam") dan `terapis@pusatbekam.test` (role terapis, nama "Terapis Fajar"); password `password` (cast `hashed` di model).
-- **14 titik bekam standar** (`AKH`, `KHL`, `KTF`, `MTN`, `WRK`, `RKB`, `QLB`, `KBD`, `KDN`, `MID`, `WJH`, `NQR`, `AQB`, `QDM`) lengkap dengan region, indikasi, deskripsi keamanan, dan array kategori AI.
+- **14 titik bekam standar** (`AKH`, `KHL`, `KTF`, `MTN`, `WRK`, `RKB`, `QLB`, `KBD`, `KDN`, `MID`, `WJH`, `NQR`, `AQB`, `QDM`) lengkap dengan region, indikasi, deskripsi keamanan, dan array kategori keluhan.
 - **14 pasien fiktif**: nama, gender, tanggal lahir, telepon, alamat, pekerjaan, golongan darah, alergi, riwayat, catatan; `created_at` di-backdate via `timestamps=false` + `forceFill` agar laporan "pasien baru" bervariasi. No. RM `RM-{tahun}-0001…0014`.
 - **24 kunjungan** (`$blueprints`) tersebar 0–152 hari ke belakang (Agustus 2026–Januari 2027) dengan variasi kategori, tanda vital, terapi, titik bekam, dan catatan. Setiap blueprint:
   1. disusun menjadi array input;
-  2. `AnamnesisAiService::analyze($input, $patient)` dipanggil saat seeding → kolom AI & JSON tersimpan realistis dan konsisten dengan engine;
+  2. `AnamnesiSummaryService::analyze($input, $patient)` dipanggil saat seeding → kolom ringkasan anamnesi & JSON tersimpan realistis dan konsisten dengan engine;
   3. snapshot titik diambil dari map `code => BekamPoint`;
   4. `visit_date` = `now()->subDays(days_ago)->setTimeFromTimeString(time)`; `user_id` bergantian admin/terapis.
 - **24 follow-up**: beberapa dengan `after_visit_days` (relatif kunjungan, status done), beberapa dengan `days_from_today` (pending di masa depan/today) dan 1 pending terlambat (−2 hari) untuk mendemonstrasikan badge Terlambat.
@@ -287,7 +287,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
   - `ConfirmDialog` — turunan Modal dengan ikon & aksi danger/primary + state loading.
   - `Pagination` — menerima meta paginator Laravel (`current_page`, `last_page`, `from`, `to`, `total`), tombol prev/next & nomor halaman dengan elipsis.
   - `EmptyState`, `PageLoader`, `Spinner`, `BrandMark`.
-- `AiSummary.jsx` — komponen presentasi murni: header pill "Ringkasan AI" + judul + badge kategori utama; daftar alert danger/caution; `VitalChips` berwarna sesuai level; grid blok SOAP (S hijau, O biru, A amber, P ungu); tag gejala; tag kategori (jika >1); tag rekomendasi titik (kode + nama); disclaimer.
+- `AnamnesiSummary.jsx` — komponen presentasi murni: header pill "Ringkasan Anamnesi" + judul + badge kategori utama; daftar alert danger/caution; `VitalChips` berwarna sesuai level; grid blok SOAP (S hijau, O biru, A amber, P ungu); tag gejala; tag kategori (jika >1); tag rekomendasi titik (kode + nama); disclaimer.
 - `PatientModal.jsx` — form controlled; saat edit mengisi field dari objek `patient`; submit POST/PUT; error server tampil di kotak `.form-error`; memanggil `onSaved(patient, created)`.
 
 ### 7.5 Halaman-halaman
@@ -298,8 +298,8 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 | **Patients** | debounce 320ms untuk `search`; state `page`; fetch `/patients`; `useSearchParams` membaca `?new=1` → buka modal lalu hapus query; setelah create sukses navigate ke detail pasien; tabel `.rtable` (desktop tabel, mobile kartu berlabel `data-label`); pagination |
 | **PatientDetail** | fetch `/patients/:id` → `patient` + `stats`; profil & meta; kartu statistik; timeline riwayat kunjungan; jadwal kontrol pasien; kartu kontak & catatan medis; edit via `PatientModal`; delete via `ConfirmDialog` (error 422 ditampilkan sebagai toast) |
 | **Consultations** | filter `search`, `category`, `visit_type` (masing-masing reset page=1); badge jenis kunjungan (`VISIT_BADGE`); tabel + pagination; tombol Lihat/Edit |
-| **ConsultationForm** | dipakai untuk create & edit (`useParams().id`); initial load `Promise.all([/patients?per_page=100, /bekam-points?active_only=1, /consultations/:id?])`; prefill edit termasuk follow-up pending & `buildAnalysisFromConsultation`; `fillExample()`; `handleAnalyze()` → `/ai/summarize`, set analysis, auto-select titik rekomendasi jika belum ada yang dipilih, scroll ke panel di layar <1221px; `togglePoint`, `selectRecommendedPoints`, `applyFollowUpSuggestion`; `buildAnalysisPayload()` dipakai ulang saat AI & submit; submit POST/PUT → navigate detail; payload angka dikonversi/null-kan |
-| **ConsultationDetail** | fetch `/consultations/:id`; header gradient (identitas, kategori, tombol Cetak/Edit/Hapus); kartu `AiSummary`; baris info anamnesis; kartu terapi (snapshot titik + catatan + follow-up box); sidebar Data Pasien, Tanda Vital (fallback data mentah bila `ai_analysis` kosong), Informasi Kunjungan; tombol Cetak `window.print()`; header cetak `.print-only`; hapus dengan konfirmasi |
+| **ConsultationForm** | dipakai untuk create & edit (`useParams().id`); initial load `Promise.all([/patients?per_page=100, /bekam-points?active_only=1, /consultations/:id?])`; prefill edit termasuk follow-up pending & `buildAnalysisFromConsultation`; `fillExample()`; `handleAnalyze()` → `/anamnesi/summarize`, set analysis, auto-select titik rekomendasi jika belum ada yang dipilih, scroll ke panel di layar <1221px; `togglePoint`, `selectRecommendedPoints`, `applyFollowUpSuggestion`; `buildAnalysisPayload()` dipakai ulang saat membuat ringkasan anamnesi & submit; submit POST/PUT → navigate detail; payload angka dikonversi/null-kan |
+| **ConsultationDetail** | fetch `/consultations/:id`; header gradient (identitas, kategori, tombol Cetak/Edit/Hapus); kartu `AnamnesiSummary`; baris info anamnesi; kartu terapi (snapshot titik + catatan + follow-up box); sidebar Data Pasien, Tanda Vital (fallback data mentah bila `ai_analysis` kosong), Informasi Kunjungan; tombol Cetak `window.print()`; header cetak `.print-only`; hapus dengan konfirmasi |
 | **FollowUps** | load `/follow-ups` + `/patients?per_page=100`; tab status + hitungan klien; filter pencarian klien mencakup nama/No. RM/catatan/keluhan; `FollowUpModal` (tambah manual POST atau jadwalkan ulang PATCH tanggal+catatan); aksi Selesai (`PATCH status done`), Batalkan, Hapus (ConfirmDialog); link ke rekam medis |
 | **Reports** | state `from` default `addMonthsStartISO(5)`, `to` = hari ini; effect load `/reports?from&to`; preset Bulan Ini / 30 Hari / 6 Bulan; kartu summary; grafik batang bulanan; bar kategori (persen); jenis kunjungan; kinerja terapis; Export CSV via `downloadFile` + toast |
 | **BekamPoints** | fetch `/bekam-points`; filter klien; grid kartu titik dengan status aktif; `PointModal` (kode uppercase, region, indikasi, deskripsi, checkbox kategori dari `CATEGORY_OPTIONS`, toggle `is_active`); hapus via ConfirmDialog dengan catatan snapshot aman |
@@ -308,7 +308,7 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 - **Design tokens:** variabel CSS warna hijau (forest/emerald/mint), abu-hijau netral, amber/red/blue untuk status, radius, shadow, font Plus Jakarta Sans.
 - **Komponen:** tombol varian (`btn-primary/outline/ghost/danger/ai/sm/lg/block`), badge, input/select/textarea dengan focus ring, `.card`, `.toolbar`, `.data-table`, `.rtable`, `.tabs`, `.pagination`, `.modal-*`, `.toast-*`, `.empty-state`, `.alert-card`, `.soap-*`, `.vital-*`, `.point-option`, `.points-grid`, `.login-*`, `.record-head`, `.timeline-*`, `.bar-chart`, `.hbar-*`.
 - **Responsif:**
-  - ≤1220px: layout 2 kolom form konsultasi, detail rekam medis, laporan, dan detail pasien menumpuk 1 kolom; panel AI tidak sticky & tanpa batas tinggi.
+  - ≤1220px: layout 2 kolom form konsultasi, detail rekam medis, laporan, dan detail pasien menumpuk 1 kolom; panel ringkasan anamnesi tidak sticky & tanpa batas tinggi.
   - ≤1120px: dashboard 2 kolom → 1 kolom.
   - ≤1024px: sidebar off-canvas (translateX + overlay), topbar mobile sticky, margin konten 0.
   - ≤620px (login): padding kartu & brand dikecilkan; tombol demo akun (grid auto-fit) otomatis tersusun 1 kolom bila layar sempit.
@@ -322,12 +322,12 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 ## 8. Alur Data End-to-End (Contoh: Membuat Konsultasi)
 
 1. Terapis membuka `/konsultasi/baru?patient_id=1`. `ConsultationForm` memuat daftar pasien (100), titik bekam aktif, dan mengisi `patient_id` dari query.
-2. Terapis mengisi anamnesis (atau menekan **Isi Contoh**) lalu **Proses dengan AI** → `POST /api/ai/summarize` (Bearer token) → `AiController` → `AnamnesisAiService::analyze()` → response `analysis`.
+2. Terapis mengisi anamnesi (atau menekan **Isi Contoh**) lalu **Buat Ringkasan Anamnesi** → `POST /api/anamnesi/summarize` (Bearer token) → `AnamnesiSummaryController` → `AnamnesiSummaryService::analyze()` → response `analysis`.
 3. Panel kanan menampilkan `AiSummary`; rekomendasi titik bekam dengan id valid otomatis dipilih bila belum ada titik terpilih.
-4. Terapis memilih jenis terapi, menyesuaikan titik, mengisi catatan & jadwal kontrol (bisa "Terapkan tanggal" dari saran AI), lalu **Simpan Rekam Medis** → `POST /api/consultations`.
-5. `ConsultationController::store()` memvalidasi, mengambil pasien, memanggil AI service sekali lagi, menyimpan rekam medis + snapshot titik + membuat `FollowUp` pending bila `follow_up_date` diisi.
+4. Terapis memilih jenis terapi, menyesuaikan titik, mengisi catatan & jadwal kontrol (bisa "Terapkan tanggal" dari saran jadwal kontrol), lalu **Simpan Rekam Medis** → `POST /api/consultations`.
+5. `ConsultationController::store()` memvalidasi, mengambil pasien, memanggil service ringkasan anamnesi sekali lagi, menyimpan rekam medis + snapshot titik + membuat `FollowUp` pending bila `follow_up_date` diisi.
 6. Response 201 → frontend toast sukses → `navigate('/konsultasi/{id}')` → `ConsultationDetail` memuat `GET /api/consultations/{id}` dan menampilkan seluruh rekam medis.
-7. Perubahan lewat **Edit** memakai `PUT /api/consultations/{id}`: data, AI, snapshot titik, dan sinkronisasi follow-up pending ikut diperbarui.
+7. Perubahan lewat **Edit** memakai `PUT /api/consultations/{id}`: data, ringkasan anamnesi, snapshot titik, dan sinkronisasi follow-up pending ikut diperbarui.
 8. Dashboard, jadwal kontrol, dan laporan langsung mencerminkan data baru karena semuanya membaca tabel yang sama.
 
 ---
@@ -340,13 +340,13 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 | Test Laravel | `php artisan test` | 2 passed (Unit + Feature) |
 | Route cache | `php artisan route:cache` → `route:clear` | Berhasil (tanpa closure route) |
 | API Auth | `POST /api/login`, akses tanpa token | Login token + data user; tanpa token → 401 |
-| API AI | `POST /api/ai/summarize` (nyeri dada + TD 150/95) | Kategori `cardiovascular`, alert danger & caution sesuai |
-| API Konsultasi | create, update, delete via UI & HTTP | AI tersimpan, snapshot titik, auto follow-up, update follow-up pending berhasil |
+| API Ringkasan Anamnesi | `POST /api/anamnesi/summarize` (nyeri dada + TD 150/95) | Kategori `cardiovascular`, alert danger & caution sesuai |
+| API Konsultasi | create, update, delete via UI & HTTP | ringkasan anamnesi tersimpan, snapshot titik, auto follow-up, update follow-up pending berhasil |
 | API Pasien | create (No. RM otomatis, umur), update, delete; delete pasien berriwayat | 422 dengan pesan untuk pasien dengan kunjungan |
 | API Titik Bekam | create, update (kategori & nonaktif), delete | Berhasil |
 | API Follow-up | tambah manual, update status, hapus | Berhasil |
 | API Laporan | `/reports` rentang 6 bulan, `/reports/export` | JSON lengkap; CSV 200 `text/csv; charset=UTF-8` |
-| UI Browser desktop | Login demo, dashboard, pasien, tambah pasien (modal), form AI + simpan, edit rekam medis + ubah tanggal kontrol, kontrol, laporan+export CSV, titik bekam | Semua alur lolos; dicek screenshot 1440×900 |
+| UI Browser desktop | Login demo, dashboard, pasien, tambah pasien (modal), form ringkasan anamnesi + simpan, edit rekam medis + ubah tanggal kontrol, kontrol, laporan+export CSV, titik bekam | Semua alur lolos; dicek screenshot 1440×900 |
 | UI Browser mobile | Dashboard, detail rekam medis, login, drawer menu | Responsif; dicek screenshot 390×844 |
 | Cetak | Generate PDF halaman detail rekam medis | PDF terbentuk dengan print stylesheet |
 | SQL dump | Import `pusat_bekam.sql` ke database baru | Struktur + data cocok (2 user, 14 pasien, 14 titik, 24 kunjungan, 24 follow-up) |
@@ -355,8 +355,8 @@ Dokumen ini menjelaskan bagaimana aplikasi **BekamCare** diimplementasikan secar
 
 ## 10. Keputusan Desain & Batasan
 
-1. **AI rule-based lokal, bukan LLM eksternal.** Dipilih agar deterministik, cepat, berjalan di shared hosting tanpa API key/biaya, serta selalu tersedia saat didemokan. Keterbatasan: bergantung pada lexicon/alias — kalimat bebas yang sangat tidak lazim bisa tidak tertangkap atau menghasilkan positif palsu. Engine terisolasi di satu service class sehingga mudah ditambah provider LLM eksternal di masa depan.
-2. **Dua kali pemanggilan AI (preview & saat simpan).** Disengaja agar data tersimpan konsisten meski klien memanggil API langsung atau tidak menekan tombol AI.
+1. **Ringkasan anamnesi menggunakan pemrosesan rule-based lokal, bukan LLM eksternal.** Dipilih agar deterministik, cepat, berjalan di shared hosting tanpa API key/biaya, serta selalu tersedia saat didemokan. Keterbatasan: bergantung pada lexicon/alias — kalimat bebas yang sangat tidak lazim bisa tidak tertangkap atau menghasilkan positif palsu. Engine terisolasi di satu service class sehingga mudah ditambah provider LLM eksternal di masa depan.
+2. **Dua kali pemrosesan ringkasan anamnesi (preview & saat simpan).** Disengaja agar data tersimpan konsisten meski klien memanggil API langsung atau tidak menekan tombol Buat Ringkasan Anamnesi.
 3. **Titik bekam disimpan sebagai snapshot JSON.** Melindungi rekam medis historis saat master titik diedit/dihapus; konsekuensinya nama titik lama tidak mengikuti pembaruan master (memang diinginkan untuk rekam medis).
 4. **Role admin/terapis tersimpan & tampil, belum ada otorisasi granular.** Semua pengguna login dapat menjalankan operasi CRUD; role saat ini bersifat informatif untuk demo.
 5. **Token disimpan di localStorage.** Sederhana untuk SPA tanpa cookie/CSRF; risiko XSS diminimalkan karena React melakukan escaping output dan tidak ada konten HTML pengguna yang dirender sebagai HTML. Produksi nyata dapat memakai cookie Sanctum + middleware `EnsureFrontendRequestsAreStateful`.
@@ -405,8 +405,8 @@ php artisan serve --host=127.0.0.1 --port=8000
 | Login/logout/sesi | `AuthController`, `User`, Sanctum | `Login.jsx`, `AuthContext`, `api.js`, `App.jsx` |
 | Dashboard | `DashboardController` | `Dashboard.jsx` |
 | Pasien CRUD & detail | `PatientController`, `Patient` | `Patients.jsx`, `PatientDetail.jsx`, `PatientModal.jsx` |
-| Form konsultasi + AI | `ConsultationController@store/update`, `AiController`, `AnamnesisAiService` | `ConsultationForm.jsx`, `AiSummary.jsx` |
-| Detail & cetak rekam medis | `ConsultationController@show`, `BekamPoint` snapshot | `ConsultationDetail.jsx`, `AiSummary.jsx`, print CSS |
+| Form konsultasi + ringkasan anamnesi | `ConsultationController@store/update`, `AnamnesiSummaryController`, `AnamnesiSummaryService` | `ConsultationForm.jsx`, `AnamnesiSummary.jsx` |
+| Detail & cetak rekam medis | `ConsultationController@show`, `BekamPoint` snapshot | `ConsultationDetail.jsx`, `AnamnesiSummary.jsx`, print CSS |
 | Jadwal kontrol | `FollowUpController`, `FollowUp` | `FollowUps.jsx` |
 | Laporan & CSV | `ReportController` | `Reports.jsx`, `api.js#downloadFile` |
 | Master titik bekam | `BekamPointController`, `BekamPoint` | `BekamPoints.jsx` |

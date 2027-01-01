@@ -180,7 +180,7 @@ export default function PatientDetail() {
                 <EmptyState
                   icon={<Stethoscope size={22} />}
                   title="Belum ada riwayat kunjungan"
-                  description="Mulai konsultasi pertama untuk menghasilkan ringkasan anamnesis terstruktur dengan AI."
+                  description="Mulai konsultasi pertama untuk menghasilkan ringkasan anamnesi terstruktur."
                   action={(
                     <Link to={`/konsultasi/baru?patient_id=${patient.id}`} className="btn btn-primary btn-sm">
                       <Plus size={15} /> Mulai Konsultasi

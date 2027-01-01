@@ -11,14 +11,14 @@
 | Build tool | Vite | 8.4.6 + `@vitejs/plugin-react` 6.4.0 |
 | Ikon | lucide-react | 1.98.0 |
 | Styling | CSS murni (custom design system) | Nuansa hijau, variabel CSS, responsif, print stylesheet, font Plus Jakarta Sans (Google Fonts + fallback sistem) |
-| Engine AI | Rule-based NLP lokal (`AnamnesisAiService`) | Berjalan penuh di PHP, tanpa API key eksternal |
+| Engine Ringkasan Anamnesi | Pemrosesan teks rule-based lokal (`AnamnesiSummaryService`) | Berjalan penuh di PHP, tanpa API key eksternal |
 | Target hosting | Hostinger shared hosting | PHP 8.2/8.3 + MySQL + Apache (`.htaccess`), Node tidak dibutuhkan di server |
 
 ## 2. Alasan Pemilihan
 - **Laravel + MySQL + React** sesuai arahan: backend PHP stabil di shared hosting, MySQL tersedia di semua paket Hostinger, React menghasilkan SPA ringan.
 - **Hasil build React disatukan ke `backend/public`**: satu domain, satu origin untuk API (`/api/*`) dan SPA (`/`), sehingga tidak perlu CORS dan tidak perlu server Node di hosting.
 - **Token Sanctum**: sederhana, aman untuk SPA, tidak bergantung pada session cookie/CSRF yang tricky di shared hosting.
-- **Engine AI lokal**: deterministik, bisa jalan tanpa koneksi/API berbayar, sehingga demo di Hostinger selalu berfungsi. Arsitektur service mudah diganti/ditambah LLM eksternal ke depannya.
+- **Engine Ringkasan Anamnesi lokal**: pemrosesan teks rule-based yang deterministik, berjalan tanpa koneksi/API berbayar, sehingga demo di Hostinger selalu berfungsi. Arsitektur service mudah diganti/ditambah LLM eksternal ke depannya.
 - **CSS murni**: tanpa framework berat, hasil build kecil (~51 KB CSS, ~380 KB JS; gzip ~10 KB + ~111 KB), mudah dikustomisasi.
 
 ## 3. Struktur Folder Proyek
@@ -30,14 +30,14 @@ F:\pusatBekam
 │   │   │   ├── AuthController.php
 │   │   │   ├── PatientController.php
 │   │   │   ├── ConsultationController.php
-│   │   │   ├── AiController.php
+│   │   │   ├── AnamnesiSummaryController.php
 │   │   │   ├── FollowUpController.php
 │   │   │   ├── BekamPointController.php
 │   │   │   ├── DashboardController.php
 │   │   │   ├── ReportController.php
 │   │   │   └── SpaController.php        # SPA fallback (menyajikan index.html)
 │   │   ├── Models/ (User, Patient, BekamPoint, Consultation, FollowUp)
-│   │   └── Services/AnamnesisAiService.php
+│   │   └── Services/AnamnesiSummaryService.php
 │   ├── database/
 │   │   ├── migrations/                  # users, cache, jobs, tokens, patients, bekam_points,
 │   │   │                                # consultations, follow_ups
@@ -68,7 +68,7 @@ F:\pusatBekam
 |-------|---------------|--------|
 | `users` | name, email (unique), password, role (admin/terapis) | — |
 | `patients` | medical_record_no (unique, `RM-YYYY-XXXX`), name, gender (L/P), birth_date, phone, address, occupation, blood_type, allergies, medical_history, notes | hasMany consultations, follow_ups |
-| `bekam_points` | code (unique), name, region, indication, description, categories (JSON), is_active | dipakai AI untuk rekomendasi |
+| `bekam_points` | code (unique), name, region, indication, description, categories (JSON), is_active | dipakai ringkasan anamnesi untuk rekomendasi |
 | `consultations` | patient_id, user_id (terapis), visit_date, visit_type, chief_complaint, duration, severity, anamnesis_text, history_past, family_history, allergy_note, lifestyle, blood_pressure, pulse, temperature, respiration, physical_exam, ai_subjective, ai_objective, ai_assessment, ai_plan, ai_analysis (JSON), primary_category_key, primary_category_label, therapy_type, bekam_points (JSON snapshot), therapy_notes | belongsTo patient & therapist; hasOne followUp |
 | `follow_ups` | patient_id, consultation_id (nullable), scheduled_date, note, status (pending/done/cancelled) | belongsTo patient & consultation |
 | `personal_access_tokens` | token Sanctum | — |
@@ -91,7 +91,7 @@ Semua endpoint ber-prefix `/api`, kecuali login semuanya membutuhkan header `Aut
 | GET | `/dashboard` | Statistik & ringkasan dashboard |
 | GET/POST | `/patients` | List (search, page, per_page) / tambah pasien |
 | GET/PUT/PATCH/DELETE | `/patients/{patient}` | Detail (+riwayat) / ubah / hapus |
-| POST | `/ai/summarize` | Analisis anamnesis → ringkasan terstruktur (SOAP + alerts + rekomendasi) |
+| POST | `/anamnesi/summarize` | Analisis anamnesi → ringkasan terstruktur (SOAP + alerts + rekomendasi) |
 | GET/POST | `/consultations` | List (search, patient_id, category, visit_type, date_from, date_to, page) / simpan |
 | GET/PUT/PATCH/DELETE | `/consultations/{consultation}` | Detail / ubah / hapus |
 | GET/POST | `/follow-ups` | List (status, search) / tambah manual |
@@ -102,7 +102,7 @@ Semua endpoint ber-prefix `/api`, kecuali login semuanya membutuhkan header `Aut
 | GET | `/reports/export` | Unduh CSV laporan kunjungan |
 | All (non-api) | `/{any?}` | SPA fallback → `public/index.html` |
 
-## 6. Engine AI Anamnesis (`backend/app/Services/AnamnesisAiService.php`)
+## 6. Engine Ringkasan Anamnesi (`backend/app/Services/AnamnesiSummaryService.php`)
 1. **Deteksi gejala:** lexicon 26+ gejala Indonesia (nyeri punggung, pusing, sulit tidur, cemas, maag, sesak, berdebar, kolesterol, diabetes, nyeri haid, jerawat, dll.) dengan alias kata.
 2. **Penanganan negasi:** frasa seperti "tidak ada nyeri dada", "tidak ada mual", "tanpa keluhan" diabaikan agar tidak memicu gejala/red flag palsu.
 3. **Kategori keluhan (12):** muskuloskeletal, sakit kepala, gangguan tidur, stres, pencernaan, pernapasan, kardiovaskular, metabolik, kesehatan wanita, kulit, kelelahan, keluhan umum. Skor dari jumlah gejala + bonus bila TD hipertensi (≥140/90).
@@ -227,7 +227,7 @@ php artisan view:cache
 2. Buka domain → halaman login tampil.
 3. Klik **Masuk sebagai Admin** (atau **Masuk sebagai Terapis**) → dashboard.
 4. Uji refresh halaman dalam seperti `/pasien/1` dan `/konsultasi/24` (SPA fallback berjalan via `SpaController` + `.htaccess`).
-5. Uji **Proses dengan AI**, simpan rekam medis, **Cetak**, dan **Export CSV**.
+5. Uji **Buat Ringkasan Anamnesi**, simpan rekam medis, **Cetak**, dan **Export CSV**.
 
 ### Catatan Hostinger
 - `.htaccess` Laravel sudah meneruskan header `Authorization` (dibutuhkan bearer token Sanctum).

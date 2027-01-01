@@ -94,7 +94,7 @@ function PointModal({ open, point, onClose, onSaved }) {
       open={open}
       onClose={saving ? undefined : onClose}
       title={point ? 'Edit Titik Bekam' : 'Tambah Titik Bekam'}
-      subtitle="Kategori keluhan digunakan AI untuk merekomendasikan titik bekam."
+      subtitle="Kategori keluhan menjadi dasar rekomendasi titik bekam pada ringkasan anamnesi."
       size="lg"
       footer={(
         <>
@@ -212,7 +212,7 @@ function PointModal({ open, point, onClose, onSaved }) {
           />
           <span>
             <strong>Titik aktif</strong>
-            <small>Titik aktif muncul di formulir konsultasi dan rekomendasi AI.</small>
+            <small>Titik aktif muncul di formulir konsultasi dan rekomendasi titik bekam.</small>
           </span>
         </label>
       </form>
@@ -297,7 +297,7 @@ export default function BekamPoints() {
       <div className="page-head">
         <div>
           <h1 className="page-title">Titik Bekam</h1>
-          <p className="page-sub">Master data titik bekam beserta indikasi dan kategori keluhan untuk dasar rekomendasi AI.</p>
+          <p className="page-sub">Master data titik bekam beserta indikasi dan kategori keluhan sebagai dasar rekomendasi titik bekam.</p>
         </div>
         <div className="page-actions">
           <button type="button" className="btn btn-primary" onClick={openCreate}>
@@ -403,7 +403,7 @@ export default function BekamPoints() {
       <ConfirmDialog
         open={Boolean(confirmPoint)}
         title="Hapus titik bekam?"
-        message={`Titik ${confirmPoint?.name || ''} (${confirmPoint?.code || ''}) akan dihapus. Rekam medis lama tetap menyimpan nama titik, namun titik ini tidak lagi muncul pada pilihan dan rekomendasi AI.`}
+        message={`Titik ${confirmPoint?.name || ''} (${confirmPoint?.code || ''}) akan dihapus. Rekam medis lama tetap menyimpan nama titik, namun titik ini tidak lagi muncul pada pilihan dan rekomendasi titik bekam.`}
         confirmLabel="Hapus Titik"
         loading={deleting}
         onCancel={() => setConfirmPoint(null)}

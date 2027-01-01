@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Patient;
-use App\Services\AnamnesisAiService;
+use App\Services\AnamnesiSummaryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class AiController extends Controller
+class AnamnesiSummaryController extends Controller
 {
-    public function summarize(Request $request, AnamnesisAiService $service): JsonResponse
+    public function summarize(Request $request, AnamnesiSummaryService $service): JsonResponse
     {
         $validated = $request->validate([
             'patient_id' => ['nullable', 'integer', 'exists:patients,id'],

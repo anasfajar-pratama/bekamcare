@@ -39,9 +39,9 @@ export default function AiSummary({ analysis, showTitle = true }) {
         <div className="ai-summary-head">
           <div>
             <span className="ai-pill">
-              <Sparkles size={13} /> Ringkasan AI
+              <Sparkles size={13} /> Ringkasan Anamnesi
             </span>
-            <h3 className="ai-title">Ringkasan Anamnesis Terstruktur</h3>
+            <h3 className="ai-title">Ringkasan Anamnesi Terstruktur</h3>
           </div>
           {primaryLabel && <span className="badge badge-green">{primaryLabel}</span>}
         </div>
@@ -116,7 +116,7 @@ export default function AiSummary({ analysis, showTitle = true }) {
       <p className="disclaimer">
         <Info size={14} />
         <span>
-          {analysis.disclaimer || 'Ringkasan AI bersifat asistif untuk dokumentasi dan bukan pengganti diagnosis atau evaluasi tenaga kesehatan.'}
+          {analysis.disclaimer || 'Ringkasan Anamnesi bersifat asistif untuk dokumentasi dan bukan pengganti diagnosis atau evaluasi tenaga kesehatan.'}
         </span>
       </p>
     </div>

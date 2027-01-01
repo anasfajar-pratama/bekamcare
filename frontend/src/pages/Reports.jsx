@@ -206,7 +206,7 @@ export default function Reports() {
           <div className="card-head">
             <div>
               <h2 className="card-title">Distribusi Kategori Keluhan</h2>
-              <p className="card-sub">Berdasarkan kategori utama hasil ringkasan AI.</p>
+              <p className="card-sub">Berdasarkan kategori utama hasil ringkasan anamnesi.</p>
             </div>
           </div>
           <div className="card-body">

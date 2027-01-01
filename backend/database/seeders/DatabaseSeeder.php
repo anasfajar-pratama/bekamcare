@@ -7,7 +7,7 @@ use App\Models\Consultation;
 use App\Models\FollowUp;
 use App\Models\Patient;
 use App\Models\User;
-use App\Services\AnamnesisAiService;
+use App\Services\AnamnesiSummaryService;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -296,7 +296,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedConsultations(array $patients, array $pointMap, User $admin, User $therapist): void
     {
-        $ai = app(AnamnesisAiService::class);
+        $summaryService = app(AnamnesiSummaryService::class);
 
         $blueprints = [
             [
@@ -634,7 +634,7 @@ class DatabaseSeeder extends Seeder
                 'physical_exam' => $blueprint['physical_exam'] ?? null,
             ];
 
-            $analysis = $ai->analyze($input, $patient);
+            $analysis = $summaryService->analyze($input, $patient);
 
             $pointSnapshot = [];
             foreach ($blueprint['points'] ?? [] as $code) {
